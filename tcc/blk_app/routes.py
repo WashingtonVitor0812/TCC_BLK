@@ -1,12 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
-import os
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func
 from werkzeug.security import check_password_hash
 from .extensions import db
-from .models import Atendimento, AtendimentoServico, Cliente, Lembrete, Servico
+from .models import Atendimento, AtendimentoServico, Cliente, ConfiguracaoSistema, Lembrete, Servico, UsuarioAcesso
 
 web = Blueprint("web", __name__)
 STATUS = {"PENDENTE", "EM_ANDAMENTO", "CONCLUIDO", "CANCELADO"}
@@ -32,15 +31,14 @@ def validar_tamanho(valor, limite, campo):
 
 
 def credenciais_login_validas(email, senha):
-    """Compara as credenciais recebidas com os hashes definidos no .env."""
-    hash_email = os.getenv("LOGIN_EMAIL_HASH", "")
-    hash_senha = os.getenv("LOGIN_PASSWORD_HASH", "")
-    if not hash_email or not hash_senha:
+    """Compara as credenciais recebidas com os hashes armazenados no banco."""
+    usuario = UsuarioAcesso.query.filter_by(ativo=True).order_by(UsuarioAcesso.id).first()
+    if not usuario:
         return False
     try:
         return (
-            check_password_hash(hash_email, str(email or "").strip().lower())
-            and check_password_hash(hash_senha, str(senha or ""))
+            check_password_hash(usuario.email_hash, str(email or "").strip().lower())
+            and check_password_hash(usuario.senha_hash, str(senha or ""))
         )
     except (ValueError, TypeError):
         return False
@@ -136,6 +134,25 @@ def logout():
     session.clear()
     flash("Sessao encerrada com sucesso.", "success")
     return redirect(url_for("web.login"))
+
+
+@web.route("/api/configuracoes/tema", methods=["GET", "PUT"])
+def configuracao_tema():
+    configuracao = db.session.get(ConfiguracaoSistema, "tema")
+    if request.method == "GET":
+        return jsonify(tema=configuracao.valor if configuracao else "claro")
+    if not session.get("logado"):
+        return erro("Sessao invalida.", 401)
+    tema = str((request.get_json(silent=True) or {}).get("tema", "")).lower()
+    if tema not in {"claro", "escuro"}: return erro("Tema invalido.")
+    try:
+        if configuracao: configuracao.valor = tema
+        else: db.session.add(ConfiguracaoSistema(chave="tema", valor=tema))
+        db.session.commit()
+        return jsonify(success=True, tema=tema, mensagem="Tema atualizado.")
+    except Exception as exc:
+        db.session.rollback()
+        return erro(str(exc), 500)
 
 
 @web.get("/agenda")
@@ -311,6 +328,8 @@ def dados_lembrete(dados):
     try: atendimento = db.session.get(Atendimento, int(dados.get("id_atendimento"))); data_lembrete = date.fromisoformat(dados.get("data"))
     except (TypeError, ValueError): raise ValueError("Atendimento ou data inválidos.")
     if not atendimento: raise LookupError("Atendimento não encontrado.")
+    if data_lembrete < date.today() - timedelta(days=365):
+        raise ValueError("Lembretes em datas passadas podem ter, no máximo, um ano.")
     descricao = str(dados.get("descricao") or "").strip()
     validar_tamanho(descricao, LIMITES["texto"], "Descricao")
     return atendimento, data_lembrete, descricao

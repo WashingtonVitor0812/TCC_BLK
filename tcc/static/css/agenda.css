@@ -1027,6 +1027,8 @@ body {
 
 .modal {
 
+    position: relative;
+
     width:min(640px,95vw);
 
     max-height:90vh;
@@ -1106,6 +1108,8 @@ body {
     line-height: 1;
 
     cursor: pointer;
+
+    z-index: 1;
 
 }
 

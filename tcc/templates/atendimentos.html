@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLK - Atendimentos</title>
+    <script>tailwind = { config: { darkMode: 'class' } };</script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/atendimentos.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
@@ -11,6 +13,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
     <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pdf.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
 </head>
 <body>
 {% include '_toast.html' %}
@@ -19,12 +23,10 @@
             <div class="logo">BLK</div>
             <nav>
                 <a href="{{ url_for('web.agenda') }}">Agenda</a>
-                <a href="{{ url_for('web.clientes') }}">Clientes</a>
                 <a class="active" href="#">Atendimentos</a>
+                <a href="{{ url_for('web.clientes') }}">Clientes</a>
                 <a href="{{ url_for('web.servicos') }}">Serviços</a>
-                <form class="logout-form" action="{{ url_for('web.logout') }}" method="post">
-                    <button type="submit" class="logout-button">Logout</button>
-                </form>
+                {% include '_settings.html' %}
             </nav>
         </header>
 
@@ -153,6 +155,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="{{ url_for('static', filename='js/pdf.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/atendimentos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/atendimentos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

@@ -260,6 +260,11 @@ document.addEventListener(
 =========================================================== */
 
 function inicializarEventos() {
+    const limiteDataPassada = new Date();
+    limiteDataPassada.setFullYear(limiteDataPassada.getFullYear() - 1);
+    const dataMinima = limiteDataPassada.toISOString().slice(0, 10);
+    if (reminderDate) reminderDate.min = dataMinima;
+    if (editReminderDate) editReminderDate.min = dataMinima;
     const fecharConfirmacaoDataPassada = () => {
         dataPassadaConfirmada = false;
         pastDateConfirmModal?.classList.remove("active");
@@ -819,6 +824,8 @@ async function carregarAtendimentos() {
 
         atendimentos =
             dados;
+
+        atualizarContadorLembretesAtrasados();
 
 
         /*
@@ -3657,27 +3664,52 @@ function verificarNovoLembrete() {
 function atualizarContadorLembretesAtrasados() {
     if (!pastRemindersCount) return;
     const hoje = new Date().toISOString().slice(0, 10);
-    const quantidade = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje).length;
+    const quantidade = lembretes.filter(lembrete => {
+        const atendimento = obterAtendimentoDoLembrete(lembrete);
+        return lembrete.data && lembrete.data < hoje && atendimento?.status !== "CONCLUIDO";
+    }).length;
     pastRemindersCount.hidden = quantidade === 0;
     pastRemindersCount.textContent = quantidade > 99 ? "99+" : String(quantidade);
 }
 
+function obterAtendimentoDoLembrete(lembrete) {
+    return atendimentos.find(atendimento =>
+        Number(atendimento.id) === Number(lembrete?.id_atendimento)
+    );
+}
+
 function abrirNotificacoesAtrasadas() {
     const hoje = new Date().toISOString().slice(0, 10);
-    const atrasados = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje);
+    const atrasados = lembretes.filter(lembrete => {
+        const atendimento = obterAtendimentoDoLembrete(lembrete);
+        return lembrete.data && lembrete.data < hoje && atendimento?.status !== "CONCLUIDO";
+    });
     const modal = document.createElement("div");
     modal.className = "modal-overlay active";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `<div class="modal notifications-modal"><button class="close-btn" type="button">&times;</button><h2>NOTIFICAÇÕES</h2><div class="notification-tabs"><button type="button" data-tab="atrasados">Atrasados</button><button type="button" data-tab="concluidos">Concluídos</button></div><div class="notifications-list"></div></div>`;
     const lista = modal.querySelector(".notifications-list");
-    const concluidos = atendimentos.filter(atendimento => atendimento.status === "CONCLUIDO");
+    const concluidos = lembretes.filter(lembrete =>
+        obterAtendimentoDoLembrete(lembrete)?.status === "CONCLUIDO"
+    );
     const renderizar = (aba) => {
         lista.innerHTML = "";
         const itens = aba === "concluidos" ? concluidos : atrasados;
         if (!itens.length) { lista.textContent = aba === "concluidos" ? "Nenhum atendimento concluído." : "Nenhum lembrete atrasado."; return; }
         itens.forEach(item => {
-            if (aba === "concluidos") { const linha = document.createElement("div"); linha.className = "notification-item"; linha.innerHTML = `<strong></strong><span></span>`; linha.querySelector("strong").textContent = item.nome || `Atendimento #${item.id}`; linha.querySelector("span").textContent = item.cliente || ""; lista.appendChild(linha); return; }
+            if (aba === "concluidos") {
+                const atendimento = obterAtendimentoDoLembrete(item);
+                const linha = document.createElement("div");
+                linha.className = "notification-item";
+                linha.innerHTML = `<strong></strong><span></span><div><button type="button" class="go">Ir para mÃªs</button><button type="button" class="remove">Excluir</button></div>`;
+                linha.querySelector("strong").textContent = item.atendimento || atendimento?.nome || "Sem atendimento";
+                linha.querySelector("span").textContent = formatarDataLembrete(item.data);
+                linha.querySelector(".go").onclick = () => navegarParaLembrete(item, modal);
+                linha.querySelector(".remove").onclick = () => { modal.remove(); excluirLembrete(item.id); };
+                lista.appendChild(linha);
+                return;
+            }
             adicionarAviso(item);
         });
     };
@@ -3687,7 +3719,7 @@ function abrirNotificacoesAtrasadas() {
         item.innerHTML = `<strong></strong><span></span><div><button type="button" class="go">Ir para mês</button><button type="button" class="remove">Excluir</button></div>`;
         item.querySelector("strong").textContent = lembrete.atendimento || "Sem atendimento";
         item.querySelector("span").textContent = formatarDataLembrete(lembrete.data);
-        item.querySelector(".go").onclick = () => { const [ano, mes] = lembrete.data.split("-").map(Number); anoAtual = ano; mesAtual = mes - 1; atualizarInterfaceAgenda(); modal.remove(); setTimeout(() => document.querySelector(`[data-id="${lembrete.id}"]`)?.classList.add("highlight-reminder"), 0); };
+        item.querySelector(".go").onclick = () => navegarParaLembrete(lembrete, modal);
         item.querySelector(".remove").onclick = () => { modal.remove(); excluirLembrete(lembrete.id); };
         lista.appendChild(item);
     };
@@ -3713,9 +3745,27 @@ function abrirNotificacoesAtrasadas() {
     document.body.appendChild(modal);
 }
 
+function navegarParaLembrete(lembrete, modal) {
+    const [ano, mes] = lembrete.data.split("-").map(Number);
+    anoAtual = ano;
+    mesAtual = mes - 1;
+    atualizarInterfaceAgenda();
+    modal.remove();
+    setTimeout(() => document.querySelector(`[data-id="${lembrete.id}"]`)?.classList.add("highlight-reminder"), 0);
+}
+
 function formatarDataLembrete(data) {
     const [ano, mes, dia] = String(data || "").split("-");
     return ano ? `${dia}/${mes}/${ano}` : "Data não definida";
+}
+
+function textoStatusAtendimento(status) {
+    return {
+        PENDENTE: "Pendente",
+        EM_ANDAMENTO: "Agendado",
+        CONCLUIDO: "Concluído",
+        CANCELADO: "Cancelado"
+    }[status] || status || "-";
 }
 
 function fecharConfirmacaoExclusao() {
@@ -3830,14 +3880,14 @@ function dataPertenceAoMes(data, mes, ano) {
 function opcoesPdfAgenda() {
     const nomeMes = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" })
         .format(new Date(anoAtual, mesAtual, 1));
-    const atendimentosDoMes = atendimentos.filter(atendimento =>
-        dataPertenceAoMes(atendimento.data_atendimento, mesAtual, anoAtual)
-    );
+    const atendimentosDoMes = lembretes
+        .filter(lembrete => lembreteTemMes(lembrete, mesAtual, anoAtual))
+        .sort((primeiro, segundo) => String(primeiro.data).localeCompare(String(segundo.data)));
 
     return {
-        titulo: "Agenda de atendimentos",
-        subtitulo: `Atendimentos de ${nomeMes}: ${atendimentosDoMes.length}`,
-        nomeArquivo: `agenda_atendimentos_${anoAtual}-${String(mesAtual + 1).padStart(2, "0")}.pdf`,
+        titulo: "Agenda de lembretes",
+        subtitulo: `Lembretes de ${nomeMes}: ${atendimentosDoMes.length}`,
+        nomeArquivo: `agenda_lembretes_${anoAtual}-${String(mesAtual + 1).padStart(2, "0")}.pdf`,
         colunas: [
             { titulo: "Data", chave: "data", largura: 30 },
             { titulo: "Atendimento", chave: "nome", largura: 55 },
@@ -3846,14 +3896,17 @@ function opcoesPdfAgenda() {
             { titulo: "Status", chave: "status", largura: 34 },
             { titulo: "Valor total", chave: "valorTotal", largura: 31 }
         ],
-        linhas: atendimentosDoMes.map(atendimento => ({
-            data: formatarDataAtendimento(atendimento.data_atendimento),
-            nome: atendimento.nome || atendimento.titulo || `Atendimento #${atendimento.id}`,
-            cliente: atendimento.cliente,
-            servicos: atendimento.servicos,
-            status: atendimento.status,
-            valorTotal: Number(atendimento.valor_total || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-        }))
+        linhas: atendimentosDoMes.map(lembrete => {
+            const atendimento = obterAtendimentoDoLembrete(lembrete);
+            return {
+                data: formatarDataLembrete(lembrete.data),
+                nome: lembrete.atendimento || atendimento?.nome || "Sem atendimento",
+                cliente: atendimento?.cliente || "-",
+                servicos: lembrete.descricao || "Sem descricao",
+                status: atendimento ? textoStatusAtendimento(atendimento.status) : "Sem atendimento",
+                valorTotal: atendimento ? Number(atendimento.valor_total || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "-"
+            };
+        })
     };
 }
 

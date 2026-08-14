@@ -60,3 +60,17 @@ class Lembrete(db.Model):
     data = db.Column("data_lembrete", db.Date, nullable=False)
     descricao = db.Column(db.Text)
     atendimento = db.relationship("Atendimento", back_populates="lembretes")
+
+
+class ConfiguracaoSistema(db.Model):
+    __tablename__ = "configuracao_sistema"
+    chave = db.Column(db.String(80), primary_key=True)
+    valor = db.Column(db.String(255), nullable=False)
+
+
+class UsuarioAcesso(db.Model):
+    __tablename__ = "usuario_acesso"
+    id = db.Column(db.Integer, primary_key=True)
+    email_hash = db.Column(db.String(255), nullable=False)
+    senha_hash = db.Column(db.String(255), nullable=False)
+    ativo = db.Column(db.Boolean, nullable=False, default=True)

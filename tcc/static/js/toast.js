@@ -60,6 +60,15 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
+        const adicionarTooltips = raiz => raiz.querySelectorAll?.("button[aria-label]").forEach(botao => {
+            const possuiApenasIcone = !botao.textContent.trim() || botao.querySelector("i") || botao.classList.contains("close-btn");
+            if (possuiApenasIcone && !botao.title) botao.title = botao.getAttribute("aria-label");
+        });
+        adicionarTooltips(document);
+        new MutationObserver(registros => registros.forEach(registro =>
+            registro.addedNodes.forEach(no => { if (no.nodeType === Node.ELEMENT_NODE) adicionarTooltips(no); })
+        )).observe(document.body, { childList: true, subtree: true });
+
         document.querySelectorAll(".toast-card").forEach(toast => {
             toast._timer = window.setTimeout(() => removerToast(toast), 5500);
         });
@@ -82,6 +91,39 @@
                 mostrarToast("Limite máximo de caracteres atingido!", "error");
             }
         });
+
+        document.querySelectorAll(".logout-form").forEach(form => {
+            form.addEventListener("submit", event => {
+                if (form.dataset.confirmado === "true") return;
+                event.preventDefault();
+                const modal = document.createElement("div");
+                modal.className = "logout-confirm-overlay";
+                modal.innerHTML = `<div class="logout-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle"><button class="logout-confirm-close" type="button" aria-label="Fechar">&times;</button><h2 id="logoutConfirmTitle">ENCERRAR SESSÃO?</h2><p>Deseja realmente sair do sistema?</p><div><button class="logout-cancel" type="button">Cancelar</button><button class="logout-accept" type="button">Logout</button></div></div>`;
+                const fechar = () => modal.remove();
+                modal.querySelector(".logout-confirm-close").addEventListener("click", fechar);
+                modal.querySelector(".logout-cancel").addEventListener("click", fechar);
+                modal.querySelector(".logout-accept").addEventListener("click", () => {
+                    form.dataset.confirmado = "true";
+                    form.requestSubmit();
+                });
+                modal.addEventListener("click", clique => { if (clique.target === modal) fechar(); });
+                document.body.appendChild(modal);
+                modal.querySelector(".logout-cancel").focus();
+            });
+        });
+
+        document.addEventListener("mouseover", event => {
+            const botao = event.target.closest("button");
+            const possuiApenasIcone = !botao?.textContent.trim() || botao?.querySelector("i") || botao?.classList.contains("close-btn");
+            if (botao && possuiApenasIcone && !botao.title && botao.getAttribute("aria-label")) {
+                botao.title = botao.getAttribute("aria-label");
+            }
+        });
+
+        document.addEventListener("click", event => {
+            const sobreposicao = event.target.classList?.contains("modal-overlay") ? event.target : null;
+            if (sobreposicao?.querySelector("form")) event.stopPropagation();
+        }, true);
     });
 
     const fetchOriginal = window.fetch.bind(window);

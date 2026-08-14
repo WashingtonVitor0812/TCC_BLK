@@ -127,7 +127,6 @@ const servicoResultados =
 const servicosTableBody =
     document.getElementById("servicosTableBody");
 
-
 const valorTotal =
     document.getElementById("valorTotal");
 
@@ -136,6 +135,30 @@ const valorSubtotal =
 
 const descontoAtendimento =
     document.getElementById("descontoAtendimento");
+const discountCurrencyButton = document.getElementById("discountCurrencyButton");
+const discountPercentButton = document.getElementById("discountPercentButton");
+let tipoDesconto = "valor";
+
+function valorDesconto(subtotal) {
+    const numero = Number(String(descontoAtendimento?.value || "0").replace(/[^\d,.-]/g, "").replace(",", ".")) || 0;
+    return tipoDesconto === "percentual" ? subtotal * Math.min(Math.max(numero, 0), 100) / 100 : Math.min(Math.max(numero, 0), subtotal);
+}
+
+function formatarCampoDesconto() {
+    if (!descontoAtendimento) return;
+    const numero = Number(String(descontoAtendimento.value || "0").replace(/[^\d,.-]/g, "").replace(",", ".")) || 0;
+    descontoAtendimento.value = tipoDesconto === "percentual" ? `${Math.round(numero)}%` : formatarMoeda(numero);
+}
+
+function alternarTipoDesconto(novoTipo) {
+    const subtotal = servicosSelecionados.reduce((soma, servico) => soma + (Number(servico.valor) || 0), 0);
+    const emReais = valorDesconto(subtotal);
+    tipoDesconto = novoTipo;
+    descontoAtendimento.value = novoTipo === "percentual" ? Math.round(subtotal ? (emReais / subtotal) * 100 : 0) : emReais.toFixed(2);
+    discountCurrencyButton?.classList.toggle("active", novoTipo === "valor");
+    discountPercentButton?.classList.toggle("active", novoTipo === "percentual");
+    calcularTotal();
+}
 
 
 const servicosSelecionadosInput =
@@ -171,10 +194,6 @@ const btnCriarLembrete =
 
 const btnFecharAgendaModal =
     document.getElementById("btnFecharAgendaModal");
-
-const attendanceServiceActions =
-    document.getElementById("attendanceServiceActions");
-
 
 /* ===========================================================
    INICIALIZAÇÃO
@@ -356,7 +375,16 @@ function inicializarEventos() {
             calcularTotal
         );
 
+        descontoAtendimento.addEventListener("focus", () => {
+            descontoAtendimento.value = String(descontoAtendimento.value).replace(/[^\d,.-]/g, "").replace(",", ".");
+            descontoAtendimento.select();
+        });
+        descontoAtendimento.addEventListener("blur", formatarCampoDesconto);
+
     }
+
+    discountCurrencyButton?.addEventListener("click", () => alternarTipoDesconto("valor"));
+    discountPercentButton?.addEventListener("click", () => alternarTipoDesconto("percentual"));
 
 
     if (btnFecharAgendaModal) {
@@ -755,9 +783,6 @@ function atualizarTabela() {
         return;
     }
 
-    attendanceServiceActions.innerHTML = "";
-
-
     servicosTableBody.innerHTML = "";
 
 
@@ -828,32 +853,14 @@ function atualizarTabela() {
 
                 </td>
 
+                <td class="service-remove-cell">
+                    <button type="button" class="service-remove-button" data-remove-index="${index}" title="Remover serviço" aria-label="Remover serviço"><i class="fa-solid fa-trash"></i></button>
+                </td>
+
             `;
 
 
             servicosTableBody.appendChild(row);
-
-            const action = document.createElement("div");
-
-            action.className =
-                "attendance-service-action";
-
-            action.innerHTML = `
-                <button
-                    type="button"
-                    title="Remover serviço"
-                    aria-label="Remover serviço"
-                >
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            `;
-
-            action.querySelector("button")
-                .addEventListener("click", () => {
-                    removerServico(index);
-                });
-
-            attendanceServiceActions.appendChild(action);
 
         }
     );
@@ -1105,17 +1112,7 @@ function calcularTotal() {
         );
 
 
-    let desconto =
-        Number(descontoAtendimento?.value) || 0;
-
-    if (desconto < 0) {
-        desconto = 0;
-    }
-
-    if (descontoAtendimento) {
-        descontoAtendimento.value = desconto;
-        descontoAtendimento.max = subtotal;
-    }
+    const desconto = valorDesconto(subtotal);
 
     const total = Math.max(subtotal - desconto, 0);
 
@@ -1297,7 +1294,7 @@ async function salvarAtendimento(event) {
             calcularTotal(),
 
         desconto:
-            Number(descontoAtendimento?.value) || 0,
+            valorDesconto(servicosSelecionados.reduce((soma, servico) => soma + (Number(servico.valor) || 0), 0)),
 
         status: atendimentoEmEdicao ? atendimentoEmEdicao.status : "PENDENTE",
 
@@ -2367,7 +2364,7 @@ function coletarDadosAtendimento() {
             ),
 
         desconto:
-            Number(descontoAtendimento?.value) || 0,
+            valorDesconto(servicosSelecionados.reduce((soma, servico) => soma + (Number(servico.valor) || 0), 0)),
 
         status:
             atendimentoEmEdicao

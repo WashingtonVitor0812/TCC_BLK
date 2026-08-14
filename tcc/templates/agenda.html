@@ -11,6 +11,8 @@
     >
 
     <title>BLK - Agenda</title>
+    <script>tailwind = { config: { darkMode: 'class' } };</script>
+    <script src="https://cdn.tailwindcss.com"></script>
 
 
     <link
@@ -29,6 +31,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
     <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pdf.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
 </head>
 
 
@@ -60,13 +64,13 @@
             </a>
 
 
-            <a href="{{ url_for('web.clientes') }}">
-                Clientes
+            <a href="{{ url_for('web.atendimentos') }}">
+                Atendimentos
             </a>
 
 
-            <a href="{{ url_for('web.atendimentos') }}">
-                Atendimentos
+            <a href="{{ url_for('web.clientes') }}">
+                Clientes
             </a>
 
 
@@ -74,9 +78,7 @@
                 Serviços
             </a>
 
-            <form class="logout-form" action="{{ url_for('web.logout') }}" method="post">
-                <button type="submit" class="logout-button">Logout</button>
-            </form>
+            {% include '_settings.html' %}
         </nav>
 
     </header>
@@ -346,6 +348,7 @@
             id="closeReminderModal"
             class="close-btn"
             title="Fechar"
+            aria-label="Fechar"
         >
 
             &times;
@@ -735,7 +738,7 @@
             <p>Este lembrete será criado para uma data anterior à atual. Deseja continuar?</p>
             <div class="delete-confirm-actions">
                 <button type="button" class="cancel-delete-btn" id="cancelPastDateConfirm">Cancelar</button>
-                <button type="button" class="submit-btn" id="confirmPastDateAction">Criar lembrete</button>
+                <button type="button" class="submit-btn" id="confirmPastDateAction">Criar</button>
             </div>
         </div>
     </div>
@@ -743,6 +746,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/pdf.js') }}"></script>
 <script src="{{ url_for('static', filename='js/agenda.js') }}"></script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 
 </html>

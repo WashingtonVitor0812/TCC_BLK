@@ -56,15 +56,18 @@
         function desenharCabecalhoTabela(y) {
             let x = margem;
             pdf.setFillColor(11, 77, 173);
-            pdf.rect(margem, y, larguraUtil, 8, "F");
+            pdf.rect(margem, y, larguraUtil, 9, "F");
             pdf.setFont("helvetica", "bold");
-            pdf.setFontSize(8.5);
+            pdf.setFontSize(9.5);
             pdf.setTextColor(255, 255, 255);
             colunas.forEach((coluna, indice) => {
-                pdf.text(textoSeguro(coluna.titulo), x + 2, y + 5.2);
+                pdf.text(textoSeguro(coluna.titulo), x + (larguras[indice] / 2), y + 4.5, {
+                    align: "center",
+                    baseline: "middle"
+                });
                 x += larguras[indice];
             });
-            return y + 8;
+            return y + 9;
         }
 
         let pagina = 1;
@@ -83,7 +86,7 @@
             const celulas = colunas.map((coluna, colunaIndice) =>
                 pdf.splitTextToSize(textoSeguro(linha[coluna.chave]), larguras[colunaIndice] - 4)
             );
-            const alturaLinha = Math.max(8, ...celulas.map(texto => texto.length * 4.2 + 3));
+            const alturaLinha = Math.max(9, ...celulas.map(texto => texto.length * 4.7 + 4));
 
             if (y + alturaLinha > altura - 15) {
                 rodape(pagina);
@@ -98,10 +101,14 @@
             pdf.setFillColor(indice % 2 === 0 ? 255 : 247, indice % 2 === 0 ? 255 : 249, indice % 2 === 0 ? 255 : 252);
             pdf.rect(margem, y, larguraUtil, alturaLinha, "FD");
             pdf.setFont("helvetica", "normal");
-            pdf.setFontSize(8.5);
+            pdf.setFontSize(9.5);
             pdf.setTextColor(45, 45, 45);
             celulas.forEach((texto, colunaIndice) => {
-                pdf.text(texto, x + 2, y + 5, { baseline: "top" });
+                pdf.text(texto, x + (larguras[colunaIndice] / 2), y + (alturaLinha / 2), {
+                    align: "center",
+                    baseline: "middle",
+                    lineHeightFactor: 1.15
+                });
                 if (colunaIndice > 0) pdf.line(x, y, x, y + alturaLinha);
                 x += larguras[colunaIndice];
             });

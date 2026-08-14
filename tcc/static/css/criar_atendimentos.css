@@ -238,8 +238,6 @@ body {
 
 /* Serviços */
 .attendance-services-wrapper {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
     margin-top: 18px;
 }
 
@@ -271,7 +269,21 @@ body {
     cursor: pointer;
 }
 
-.attendance-service-action button:hover { background: #fff2ea; color: #ff7417; }
+.attendance-service-action button:hover, .service-remove-button:hover { background: #fff2ea; color: #ff7417; }
+
+.service-remove-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #003f97;
+    font-size: 15px;
+    cursor: pointer;
+}
 
 .attendance-services-table {
     width: 100%;
@@ -301,8 +313,18 @@ body {
 
 .attendance-services-table tbody tr:hover td { background: #f1f5fb; }
 .attendance-services-table td:first-child { color: #0d3d8c; font-weight: 600; text-align: left; }
-.attendance-services-table th:nth-child(1), .attendance-services-table td:nth-child(1) { width: 36%; }
-.attendance-services-table th:nth-child(n + 2), .attendance-services-table td:nth-child(n + 2) { width: 21.33%; }
+.attendance-services-table th:nth-child(1), .attendance-services-table td:nth-child(1) { width: 33%; }
+.attendance-services-table th:nth-child(2), .attendance-services-table td:nth-child(2) { width: 18%; }
+.attendance-services-table th:nth-child(3), .attendance-services-table td:nth-child(3) { width: 16%; }
+.attendance-services-table th:nth-child(4), .attendance-services-table td:nth-child(4) { width: 21%; }
+.attendance-services-table th:nth-child(5), .attendance-services-table td:nth-child(5) { width: 12%; }
+.service-remove-cell { text-align: center; }
+.service-actions-header { color: transparent; }
+.service-actions-total-cell { text-align: center; }
+.discount-type-switch { display: flex; justify-content: center; gap: 4px; }
+.discount-type-button { min-width: 34px; height: 30px; border: 1px solid #cfd5dd; border-radius: 5px; background: #fff; color: #0d3d8c; cursor: pointer; font-weight: 700; }
+.discount-type-button.active { border-color: #0b4dad; background: #0b4dad; color: #fff; }
+.discount-type-button:hover { border-color: #ff7417; }
 
 .service-cost,
 .service-quantity {
