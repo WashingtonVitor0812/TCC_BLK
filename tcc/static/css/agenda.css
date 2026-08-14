@@ -357,20 +357,22 @@ body {
 =========================================================== */
 .reminder-item{
     position:relative;
-    display:flex;
-    align-items:flex-start;
+    /* Grid evita que, em telas estreitas, a altura do conteúdo seja
+       calculada apenas pelos botões laterais. */
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    align-items:start;
     gap:12px;
     box-sizing:border-box;
     width:100%;
     min-width:0;
-    flex:none;
-
     padding:12px;
     border:1px solid #e5e7eb;
     border-radius:8px;
     background:#fff;
 
-    min-height:88px;
+    height:140px;
+    overflow:hidden;
 }
 
 
@@ -411,12 +413,11 @@ body {
    INFORMAÇÕES DO LEMBRETE
 =========================================================== */
 .reminder-content {
-    flex: 1;
     min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: 30px minmax(0, 1fr) 25px;
     gap: 7px;
+    overflow: hidden;
 }
 
 .reminder-completed-indicator {
@@ -458,14 +459,20 @@ body {
 .logout-button:active { box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transform: translateY(0) scale(.98); }
 
 .reminder-content .reminder-appointment {
+    grid-row: 2;
     color: #003f97;
     font-size: 18px;
     font-weight: 700;
     line-height: 1.25;
     overflow-wrap: anywhere;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .reminder-content .reminder-date {
+    grid-row: 1;
     flex: 0 0 auto;
     align-self: stretch;
     width: auto;
@@ -474,6 +481,7 @@ body {
 }
 
 .reminder-content .reminder-description {
+    grid-row: 3;
     display: block;
     padding-top: 7px;
     border-top: 1px solid #e5e7eb;
@@ -481,6 +489,9 @@ body {
     font-size: 14px;
     line-height: 1.4;
     overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .delete-confirm-modal { width: min(420px, 100%); text-align: center; }
