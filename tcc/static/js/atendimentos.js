@@ -82,6 +82,7 @@ function renderAtendimentos(lista = atendimentos) {
 
     lista.forEach((atendimento) => {
         const linha = tbody.insertRow();
+        linha.dataset.atendimentoId = atendimento.id;
         linha.insertCell().textContent = atendimento.nome || `Atendimento #${atendimento.id}`;
         linha.insertCell().textContent = atendimento.servicos || "Sem serviço informado";
         linha.insertCell().textContent = formatarMoeda(atendimento.desconto);
@@ -143,6 +144,20 @@ function obterAtendimentosFiltrados() {
 
 function filtrarAtendimentos() {
     renderAtendimentos(obterAtendimentosFiltrados());
+    destacarAtendimentoDaUrl();
+}
+
+function destacarAtendimentoDaUrl() {
+    const id = new URLSearchParams(window.location.search).get("highlight");
+    if (!id) return;
+
+    const linha = tbody.querySelector(`[data-atendimento-id="${id}"]`);
+    if (!linha) return;
+
+    linha.classList.add("highlight-attendance");
+    linha.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => linha.classList.remove("highlight-attendance"), 1800);
+    window.history.replaceState({}, "", window.location.pathname);
 }
 
 async function carregarAtendimentos() {

@@ -90,7 +90,6 @@
                 <option value="nome">Nome</option>
                 <option value="valorBase">Valor base</option>
                 <option value="descricao">Descrição</option>
-                <option value="id">ID</option>
             </select>
             <select id="sortOrder" aria-label="Ordenar serviços">
                 <option value="criado-desc">Criação: mais recente</option>
@@ -249,6 +248,18 @@
             <div class="delete-confirm-actions">
                 <button type="button" class="cancel-delete-btn" id="cancelDeleteConfirm">Cancelar</button>
                 <button type="button" class="submit-btn" id="confirmDeleteAction">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="attendanceLinkModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="attendanceLinkTitle">
+            <button type="button" class="close-btn" id="closeAttendanceLink" aria-label="Fechar">&times;</button>
+            <h2 id="attendanceLinkTitle">EXCLUSÃO BLOQUEADA</h2>
+            <p>Este serviço está vinculado ao atendimento <strong id="attendanceLinkName"></strong>. Deseja ir até ele agora?</p>
+            <div class="delete-confirm-actions">
+                <button type="button" class="cancel-delete-btn" id="cancelAttendanceLink">Não</button>
+                <button type="button" class="submit-btn" id="goToAttendanceLink">Sim</button>
             </div>
         </div>
     </div>

@@ -380,7 +380,7 @@ body {
 .reminder-question-modal {
     position: relative;
     width: min(440px, 100%);
-    padding: 34px;
+    padding: 35px;
     border-radius: 12px;
     background: #fff;
     text-align: center;
@@ -408,7 +408,7 @@ body {
 }
 
 .reminder-modal-close:hover { color: #ff7417; }
-.reminder-question-modal h2 { margin-bottom: 14px; color: #003f97; font-size: 28px; }
+.reminder-question-modal h2 { margin-bottom: 14px; color: #003f97; font-size: 30px; }
 .reminder-question-modal p { margin-bottom: 24px; color: #555; font-size: 16px; line-height: 1.5; }
 .reminder-question-buttons { display: flex; justify-content: center; gap: 12px; }
 

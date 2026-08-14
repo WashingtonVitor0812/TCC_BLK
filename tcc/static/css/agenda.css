@@ -341,7 +341,13 @@ body {
 
     overflow-y: auto;
 
-    padding: 8px;
+    padding: 12px;
+
+    display: grid;
+
+    align-content: start;
+
+    gap: 12px;
 
 }
 
@@ -350,9 +356,14 @@ body {
    ITEM DE LEMBRETE
 =========================================================== */
 .reminder-item{
+    position:relative;
     display:flex;
     align-items:flex-start;
     gap:12px;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    flex:none;
 
     padding:12px;
     border:1px solid #e5e7eb;
@@ -402,9 +413,21 @@ body {
 .reminder-content {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 7px;
+}
+
+.reminder-completed-indicator {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff7417;
+    box-shadow: 0 0 0 2px #fff;
 }
 
 .agenda-search { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #e2e2e2; background: #f8fafc; }
@@ -1112,6 +1135,42 @@ body {
     z-index: 1;
 
 }
+
+/* Menu de ações aberto ao clicar em um dia do calendário. */
+.calendar-day-menu {
+    position: fixed;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    min-width: 142px;
+    padding: 6px;
+    border: 1px solid #d6dce7;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+    opacity: 0;
+    transform: translateY(6px) scale(.96);
+    transition: opacity .16s ease, transform .16s ease;
+}
+
+.calendar-day-menu.active { opacity: 1; transform: translateY(0) scale(1); }
+.calendar-day-menu button {
+    display: grid;
+    width: 58px;
+    height: 42px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #003f97;
+    font-size: 24px;
+    cursor: pointer;
+    place-items: center;
+    transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.calendar-day-menu button:hover { background: #edf3fc; color: #ff7417; transform: translateY(-1px); }
+.day-menu-divider { width: 1px; height: 31px; background: #ccd5e3; }
+.day-notes-modal { width: min(520px, 94vw); }
+.day-notes-empty { padding: 16px 0; color: #5f6670; text-align: center; }
 
 
 .close-btn:hover {

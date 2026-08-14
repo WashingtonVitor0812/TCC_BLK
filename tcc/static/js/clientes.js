@@ -30,7 +30,54 @@ const clientesTableBody =
 
 const deleteConfirmModal = document.getElementById("deleteConfirmModal");
 const deleteConfirmName = document.getElementById("deleteConfirmName");
+const attendanceLinkModal = document.getElementById("attendanceLinkModal");
+const attendanceLinkName = document.getElementById("attendanceLinkName");
 let clienteParaExcluir = null;
+let atendimentoVinculado = null;
+
+function abrirModalAtendimentoVinculado(atendimento) {
+    atendimentoVinculado = atendimento;
+    attendanceLinkName.textContent = atendimento.atendimento_nome || `Atendimento #${atendimento.atendimento_id}`;
+    attendanceLinkModal.classList.add("active");
+}
+
+function fecharModalAtendimentoVinculado() {
+    attendanceLinkModal.classList.remove("active");
+    atendimentoVinculado = null;
+}
+
+function irParaAtendimentoVinculado() {
+    if (!atendimentoVinculado?.atendimento_id) return fecharModalAtendimentoVinculado();
+    window.location.href = `/atendimentos?highlight=${encodeURIComponent(atendimentoVinculado.atendimento_id)}`;
+}
+
+
+// ============================================================
+// TELEFONE
+// ============================================================
+
+function formatarTelefone(valor) {
+    const numeros = String(valor || "").replace(/\D/g, "").slice(0, 11);
+
+    if (numeros.length <= 2) return numeros ? `(${numeros}` : "";
+    if (numeros.length <= 6) return `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
+    if (numeros.length <= 10) {
+        return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
+    }
+    return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 3)} ${numeros.slice(3, 7)}-${numeros.slice(7)}`;
+}
+
+function configurarMascaraTelefone(id) {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+        input.value = formatarTelefone(input.value);
+    });
+}
+
+configurarMascaraTelefone("createTelefone");
+configurarMascaraTelefone("editTelefone");
 
 
 // ============================================================
@@ -646,7 +693,7 @@ function openEditModal(id) {
     document
         .getElementById("editTelefone")
         .value =
-            cliente.telefone || "";
+            formatarTelefone(cliente.telefone || "");
 
 
     document
@@ -896,6 +943,12 @@ async function executarExclusaoCliente() {
             !retorno.success
         ) {
 
+            if (retorno.atendimento_id) {
+                fecharConfirmacaoExclusao();
+                abrirModalAtendimentoVinculado(retorno);
+                return;
+            }
+
             alert(
                 retorno.erro ||
                 "Erro ao excluir cliente."
@@ -942,6 +995,12 @@ deleteConfirmModal.addEventListener("click", event => {
 document.getElementById("closeDeleteConfirm").addEventListener("click", fecharConfirmacaoExclusao);
 document.getElementById("cancelDeleteConfirm").addEventListener("click", fecharConfirmacaoExclusao);
 document.getElementById("confirmDeleteAction").addEventListener("click", executarExclusaoCliente);
+attendanceLinkModal.addEventListener("click", event => {
+    if (event.target === attendanceLinkModal) fecharModalAtendimentoVinculado();
+});
+document.getElementById("closeAttendanceLink").addEventListener("click", fecharModalAtendimentoVinculado);
+document.getElementById("cancelAttendanceLink").addEventListener("click", fecharModalAtendimentoVinculado);
+document.getElementById("goToAttendanceLink").addEventListener("click", irParaAtendimentoVinculado);
 
 
 // ============================================================
@@ -979,6 +1038,10 @@ function closeAllModals() {
     closeCreateModal();
 
     closeEditModal();
+
+    fecharConfirmacaoExclusao();
+
+    fecharModalAtendimentoVinculado();
 
 }
 

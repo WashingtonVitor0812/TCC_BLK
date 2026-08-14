@@ -92,3 +92,16 @@ body.dark-mode .tooltip-item + .tooltip-item { border-color: #626262 !important;
 body.dark-mode .tooltip-item strong, body.dark-mode .tooltip-item span { color: #fff !important; }
 body.dark-mode .table-wrapper::-webkit-scrollbar-track, body.dark-mode .reminders-list::-webkit-scrollbar-track { background: #303030 !important; }
 body.dark-mode .table-wrapper::-webkit-scrollbar-thumb, body.dark-mode .reminders-list::-webkit-scrollbar-thumb { background: #666 !important; }
+body.dark-mode .calendar-day-menu { background: #353535 !important; border-color: #626262 !important; }
+body.dark-mode .calendar-day-menu button { color: #fff !important; }
+body.dark-mode .calendar-day-menu button:hover { background: #4d4d4d !important; color: #ff9a55 !important; }
+body.dark-mode .day-menu-divider { background: #626262 !important; }
+body.dark-mode .day-notes-empty { color: #e3e3e3 !important; }
+body.dark-mode .day-notes-modal .edit-reminder-btn, body.dark-mode .day-notes-modal .delete-reminder-btn { background: transparent !important; color: #fff !important; }
+body.dark-mode .day-notes-modal .edit-reminder-btn:hover, body.dark-mode .day-notes-modal .delete-reminder-btn:hover { background: #4d4d4d !important; color: #ff9a55 !important; }
+body.dark-mode .reminder-completed-indicator { box-shadow: 0 0 0 2px #404040; }
+body.dark-mode .reminder-question-overlay { background: rgba(0, 0, 0, .68) !important; }
+body.dark-mode .reminder-question-modal { background: #353535 !important; color: #f8fafc !important; border: 1px solid #626262; }
+body.dark-mode .reminder-question-modal h2, body.dark-mode .reminder-question-modal p, body.dark-mode .reminder-question-modal .reminder-modal-close { color: #fff !important; }
+body.dark-mode .reminder-question-modal .reminder-no-btn { background: #5a5a5a !important; color: #fff !important; }
+body.dark-mode .reminder-question-modal .reminder-no-btn:hover { background: #6a6a6a !important; }

@@ -25,6 +25,15 @@ def erro(message, status=400):
     return jsonify(success=False, erro=message), status
 
 
+def erro_vinculo_atendimento(atendimento, tipo):
+    return jsonify(
+        success=False,
+        erro=f"Não é possível excluir este {tipo} porque ele está vinculado a um atendimento.",
+        atendimento_id=atendimento.id,
+        atendimento_nome=atendimento.nome or f"Atendimento #{atendimento.id}",
+    ), 409
+
+
 def validar_tamanho(valor, limite, campo):
     if valor is not None and len(str(valor)) > limite:
         raise ValueError(f"{campo} deve ter no maximo {limite} caracteres.")
@@ -196,7 +205,11 @@ def pegar_cliente():
         else:
             cliente = db.session.get(Cliente, dados.get("id"))
             if not cliente: return erro("Cliente não encontrado.", 404)
-            if request.method == "DELETE": db.session.delete(cliente); mensagem = "Cliente excluído com sucesso!"
+            if request.method == "DELETE":
+                atendimento_vinculado = Atendimento.query.filter_by(cliente_id=cliente.id).order_by(Atendimento.id).first()
+                if atendimento_vinculado:
+                    return erro_vinculo_atendimento(atendimento_vinculado, "cliente")
+                db.session.delete(cliente); mensagem = "Cliente excluído com sucesso!"
             else:
                 cliente.nome = str(dados.get("nome", "")).strip(); cliente.telefone = dados.get("telefone"); cliente.endereco = dados.get("endereco"); cliente.link_endereco = dados.get("linkEndereco")
                 if not cliente.nome: return erro("Nome do cliente não informado.")
@@ -221,7 +234,11 @@ def pegar_servico():
         else:
             servico = db.session.get(Servico, dados.get("id"))
             if not servico: return erro("Serviço não encontrado.", 404)
-            if request.method == "DELETE": db.session.delete(servico); db.session.commit(); return jsonify(success=True, mensagem="Serviço excluído com sucesso!")
+            if request.method == "DELETE":
+                atendimento_vinculado = Atendimento.query.join(AtendimentoServico).filter(AtendimentoServico.servico_id == servico.id).order_by(Atendimento.id).first()
+                if atendimento_vinculado:
+                    return erro_vinculo_atendimento(atendimento_vinculado, "serviço")
+                db.session.delete(servico); db.session.commit(); return jsonify(success=True, mensagem="Serviço excluído com sucesso!")
             mensagem = "Serviço atualizado com sucesso!"
         servico.nome = str(dados.get("nome", "")).strip(); servico.descricao = dados.get("descricao")
         try: servico.valor_base = Decimal(str(dados.get("valorBase")))

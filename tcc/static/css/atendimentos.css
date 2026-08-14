@@ -240,6 +240,13 @@ tbody td {
 }
 
 tbody tr:hover td { background: #f1f5fb; }
+tbody tr.highlight-attendance { animation: attendance-highlight 1.8s ease; }
+
+@keyframes attendance-highlight {
+    0%, 100% { outline: 0 solid transparent; outline-offset: -3px; }
+    45% { outline: 3px solid #ff7417; outline-offset: -3px; }
+}
+
 tbody td:first-child { text-align: left; font-weight: 600; color: #0d3d8c; }
 tbody td:last-child { width: 125px; white-space: nowrap; }
 

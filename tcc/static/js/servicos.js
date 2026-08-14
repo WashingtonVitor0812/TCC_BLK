@@ -8,7 +8,26 @@ const filterType = document.getElementById("filterType");
 const sortOrder = document.getElementById("sortOrder");
 const deleteConfirmModal = document.getElementById("deleteConfirmModal");
 const deleteConfirmName = document.getElementById("deleteConfirmName");
+const attendanceLinkModal = document.getElementById("attendanceLinkModal");
+const attendanceLinkName = document.getElementById("attendanceLinkName");
 let servicoParaExcluir = null;
+let atendimentoVinculado = null;
+
+function abrirModalAtendimentoVinculado(atendimento) {
+    atendimentoVinculado = atendimento;
+    attendanceLinkName.textContent = atendimento.atendimento_nome || `Atendimento #${atendimento.atendimento_id}`;
+    attendanceLinkModal.classList.add("active");
+}
+
+function fecharModalAtendimentoVinculado() {
+    attendanceLinkModal.classList.remove("active");
+    atendimentoVinculado = null;
+}
+
+function irParaAtendimentoVinculado() {
+    if (!atendimentoVinculado?.atendimento_id) return fecharModalAtendimentoVinculado();
+    window.location.href = `/atendimentos?highlight=${encodeURIComponent(atendimentoVinculado.atendimento_id)}`;
+}
 
 function formatarMoeda(valor) {
     return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -89,8 +108,6 @@ function obterServicosFiltrados() {
         if (filtro === "nome") return nome.includes(termo);
         if (filtro === "descricao") return descricao.includes(termo);
         if (filtro === "valorBase") return valorBase.includes(termo);
-        if (filtro === "id") return id.includes(termo);
-
         return nome.includes(termo) || descricao.includes(termo) ||
             valorBase.includes(termo) || id.includes(termo);
     }).sort((primeiro, segundo) => {
@@ -179,9 +196,18 @@ async function executarExclusaoServico() {
     if (!servicoParaExcluir) return;
     const id = servicoParaExcluir.id;
     try {
-        await respostaJson(await fetch("/pegar_servico", {
+        const resposta = await fetch("/pegar_servico", {
             method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id })
-        }));
+        });
+        const retorno = await resposta.json();
+        if (!resposta.ok || !retorno.success) {
+            if (retorno.atendimento_id) {
+                fecharConfirmacaoExclusao();
+                abrirModalAtendimentoVinculado(retorno);
+                return;
+            }
+            throw new Error(retorno.erro || "Não foi possível excluir o serviço.");
+        }
         fecharConfirmacaoExclusao();
         await carregarServicos();
     } catch (erro) {
@@ -207,11 +233,18 @@ deleteConfirmModal.addEventListener("click", (evento) => {
 document.getElementById("closeDeleteConfirm").addEventListener("click", fecharConfirmacaoExclusao);
 document.getElementById("cancelDeleteConfirm").addEventListener("click", fecharConfirmacaoExclusao);
 document.getElementById("confirmDeleteAction").addEventListener("click", executarExclusaoServico);
+attendanceLinkModal.addEventListener("click", (evento) => {
+    if (evento.target === attendanceLinkModal) fecharModalAtendimentoVinculado();
+});
+document.getElementById("closeAttendanceLink").addEventListener("click", fecharModalAtendimentoVinculado);
+document.getElementById("cancelAttendanceLink").addEventListener("click", fecharModalAtendimentoVinculado);
+document.getElementById("goToAttendanceLink").addEventListener("click", irParaAtendimentoVinculado);
 document.addEventListener("keydown", (evento) => {
     if (evento.key === "Escape") {
         closeCreateModal();
         closeEditModal();
         fecharConfirmacaoExclusao();
+        fecharModalAtendimentoVinculado();
     }
 });
 
@@ -223,14 +256,12 @@ function opcoesPdfServicos() {
         colunas: [
             { titulo: "Nome", chave: "nome", largura: 70 },
             { titulo: "Valor base", chave: "valorBase", largura: 35 },
-            { titulo: "Descrição", chave: "descricao", largura: 148 },
-            { titulo: "ID", chave: "id", largura: 16 }
+            { titulo: "Descrição", chave: "descricao", largura: 164 }
         ],
         linhas: obterServicosFiltrados().map(servico => ({
             nome: servico.nome,
             valorBase: formatarMoeda(servico.valorBase),
-            descricao: servico.descricao,
-            id: servico.id
+            descricao: servico.descricao
         }))
     };
 }

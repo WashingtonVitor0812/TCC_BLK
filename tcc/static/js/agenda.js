@@ -63,11 +63,8 @@ let anoAtual =
    ESTADO DO TOOLTIP
 =========================================================== */
 
-let tooltipAtivo = false;
-
-let tooltipTimeout = null;
-
-let celulaTooltipAtual = null;
+let menuDiaAtivo = null;
+let modalNotasDiaAtivo = null;
 
 
 /* ===========================================================
@@ -209,11 +206,6 @@ const remindersList =
         "remindersList"
     );
 
-const dayTooltip =
-    document.getElementById(
-        "dayTooltip"
-    );
-
 const deleteConfirmModal = document.getElementById("deleteConfirmModal");
 const deleteConfirmName = document.getElementById("deleteConfirmName");
 let lembreteParaExcluir = null;
@@ -248,8 +240,6 @@ document.addEventListener(
         verificarNovoLembrete();
 
         verificarEdicaoLembrete();
-
-        inicializarTooltip();
 
     }
 );
@@ -301,7 +291,7 @@ function inicializarEventos() {
             "click",
             () => {
 
-                esconderTooltip();
+                fecharMenuDoDia();
 
                 mesAtual--;
 
@@ -333,7 +323,7 @@ function inicializarEventos() {
             "click",
             () => {
 
-                esconderTooltip();
+                fecharMenuDoDia();
 
                 mesAtual++;
 
@@ -491,7 +481,9 @@ function inicializarEventos() {
 
                 fecharResultadosAtendimentos();
 
-                esconderTooltip();
+                fecharMenuDoDia();
+
+                fecharModalNotasDoDia();
 
             }
 
@@ -533,6 +525,12 @@ function inicializarEventos() {
 
         }
     );
+
+    document.addEventListener("click", event => {
+        if (!event.target.closest(".calendar-day-menu") && !event.target.closest("#calendarBody td[data-day]")) {
+            fecharMenuDoDia();
+        }
+    });
 
 
     /* -------------------------------------------------------
@@ -826,6 +824,11 @@ async function carregarAtendimentos() {
             dados;
 
         atualizarContadorLembretesAtrasados();
+
+        // A lista lateral é montada antes desta requisição terminar.
+        // Ao renderizá-la novamente, os lembretes vinculados a atendimentos
+        // concluídos recebem corretamente o respectivo indicador visual.
+        renderizarListaLembretes();
 
 
         /*
@@ -2452,6 +2455,15 @@ function criarElementoLembrete(
     item.dataset.id =
         lembrete.id;
 
+    const atendimentoVinculado = obterAtendimentoDoLembrete(lembrete);
+    if (atendimentoEstaConcluido(atendimentoVinculado)) {
+        const indicadorConcluido = document.createElement("span");
+        indicadorConcluido.className = "reminder-completed-indicator";
+        indicadorConcluido.title = "Atendimento concluído";
+        indicadorConcluido.setAttribute("aria-label", "Atendimento concluído");
+        item.appendChild(indicadorConcluido);
+    }
+
 
     /*
        Mantemos o HTML genérico e usamos classes que
@@ -2518,20 +2530,8 @@ function criarElementoLembrete(
         "Sem atendimento";
 
 
-    const descricaoElemento =
-        document.createElement(
-            "span"
-        );
-
-
-    descricaoElemento.className =
-        "reminder-description";
-
-
-    descricaoElemento.textContent =
-        lembrete.descricao
-        ||
-        "Sem descrição";
+    const descricao =
+        String(lembrete.descricao || "").trim();
 
 
     conteudo.appendChild(
@@ -2544,9 +2544,22 @@ function criarElementoLembrete(
     );
 
 
-    conteudo.appendChild(
-        descricaoElemento
-    );
+    if (descricao) {
+        const descricaoElemento =
+            document.createElement(
+                "span"
+            );
+
+        descricaoElemento.className =
+            "reminder-description";
+
+        descricaoElemento.textContent =
+            descricao;
+
+        conteudo.appendChild(
+            descricaoElemento
+        );
+    }
 
 
     const acoes =
@@ -2873,45 +2886,10 @@ function criarCalendario() {
                 }
 
 
-                /*
-                   O tooltip usa pointerenter/pointerleave
-                   e possui controle próprio para não
-                   desaparecer quando o mouse se desloca
-                   da célula para o tooltip.
-                */
-
-                cell.addEventListener(
-                    "mouseenter",
-                    () => {
-
-                        mostrarTooltip(
-                            cell,
-                            numeroDia
-                        );
-
-                    }
-                );
-
-
-                cell.addEventListener(
-                    "mouseleave",
-                    () => {
-
-                        agendarEsconderTooltip();
-
-                    }
-                );
-
-
                 cell.addEventListener(
                     "click",
                     () => {
-
-                        esconderTooltip();
-
-                        abrirModalParaData(
-                            numeroDia
-                        );
+                        abrirMenuDoDia(cell, numeroDia);
 
                     }
                 );
@@ -3222,6 +3200,109 @@ function abrirModalParaData(
     reminderDate.value =
         `${anoAtual}-${mes}-${diaFormatado}`;
 
+}
+
+
+/* ===========================================================
+   MENU DE AÇÕES DO DIA
+=========================================================== */
+
+function fecharMenuDoDia() {
+    menuDiaAtivo?.remove();
+    menuDiaAtivo = null;
+}
+
+function abrirMenuDoDia(celula, dia) {
+    if (menuDiaAtivo?.dataset.day === String(dia)) {
+        fecharMenuDoDia();
+        return;
+    }
+
+    fecharMenuDoDia();
+
+    const menu = document.createElement("div");
+    menu.className = "calendar-day-menu";
+    menu.dataset.day = dia;
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = `<button type="button" class="day-menu-create" title="Criar lembrete" aria-label="Criar lembrete"><i class="fa-solid fa-plus"></i></button><span class="day-menu-divider" aria-hidden="true"></span><button type="button" class="day-menu-notes" title="Ver lembretes do dia" aria-label="Ver lembretes do dia"><i class="fa-solid fa-note-sticky"></i></button>`;
+
+    menu.querySelector(".day-menu-create").addEventListener("click", event => {
+        event.stopPropagation();
+        fecharMenuDoDia();
+        abrirModalParaData(dia);
+    });
+    menu.querySelector(".day-menu-notes").addEventListener("click", event => {
+        event.stopPropagation();
+        fecharMenuDoDia();
+        abrirModalNotasDoDia(dia);
+    });
+
+    document.body.appendChild(menu);
+    const rect = celula.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const left = Math.min(Math.max(10, rect.left + (rect.width - menuRect.width) / 2), window.innerWidth - menuRect.width - 10);
+    const top = rect.top - menuRect.height - 10 < 10 ? rect.bottom + 10 : rect.top - menuRect.height - 10;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+    requestAnimationFrame(() => menu.classList.add("active"));
+    menuDiaAtivo = menu;
+}
+
+function fecharModalNotasDoDia() {
+    modalNotasDiaAtivo?.remove();
+    modalNotasDiaAtivo = null;
+}
+
+function abrirModalNotasDoDia(dia) {
+    fecharModalNotasDoDia();
+    const notas = lembretes.filter(lembrete => lembreteTemData(lembrete, dia, mesAtual, anoAtual));
+    const data = `${String(dia).padStart(2, "0")}/${String(mesAtual + 1).padStart(2, "0")}/${anoAtual}`;
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay active";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.innerHTML = `<div class="modal notifications-modal day-notes-modal"><button class="close-btn" type="button" aria-label="Fechar">&times;</button><h2>LEMBRETES — ${data}</h2><div class="notifications-list"></div></div>`;
+    const lista = overlay.querySelector(".notifications-list");
+
+    if (!notas.length) {
+        const vazio = document.createElement("p");
+        vazio.className = "day-notes-empty";
+        vazio.textContent = "Nenhum lembrete para este dia.";
+        lista.appendChild(vazio);
+    }
+
+    notas.forEach(lembrete => {
+        const item = document.createElement("div");
+        item.className = "notification-item";
+        const titulo = document.createElement("strong");
+        titulo.textContent = lembrete.atendimento || "Sem atendimento";
+        const descricao = document.createElement("span");
+        descricao.textContent = lembrete.descricao || "Sem descrição";
+        const acoes = document.createElement("div");
+        acoes.className = "reminder-actions";
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "edit-reminder-btn";
+        editar.title = "Editar lembrete";
+        editar.setAttribute("aria-label", "Editar lembrete");
+        editar.innerHTML = '<i class="fa-solid fa-pen"></i>';
+        editar.addEventListener("click", () => { fecharModalNotasDoDia(); abrirModalEdicao(lembrete); });
+        const excluir = document.createElement("button");
+        excluir.type = "button";
+        excluir.className = "delete-reminder-btn";
+        excluir.title = "Excluir lembrete";
+        excluir.setAttribute("aria-label", "Excluir lembrete");
+        excluir.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        excluir.addEventListener("click", () => { fecharModalNotasDoDia(); excluirLembrete(lembrete.id); });
+        acoes.append(editar, excluir);
+        item.append(titulo, descricao, acoes);
+        lista.appendChild(item);
+    });
+
+    overlay.querySelector(".close-btn").addEventListener("click", fecharModalNotasDoDia);
+    overlay.addEventListener("click", event => { if (event.target === overlay) fecharModalNotasDoDia(); });
+    document.body.appendChild(overlay);
+    modalNotasDiaAtivo = overlay;
 }
 
 
@@ -3664,10 +3745,7 @@ function verificarNovoLembrete() {
 function atualizarContadorLembretesAtrasados() {
     if (!pastRemindersCount) return;
     const hoje = new Date().toISOString().slice(0, 10);
-    const quantidade = lembretes.filter(lembrete => {
-        const atendimento = obterAtendimentoDoLembrete(lembrete);
-        return lembrete.data && lembrete.data < hoje && atendimento?.status !== "CONCLUIDO";
-    }).length;
+    const quantidade = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje).length;
     pastRemindersCount.hidden = quantidade === 0;
     pastRemindersCount.textContent = quantidade > 99 ? "99+" : String(quantidade);
 }
@@ -3678,20 +3756,28 @@ function obterAtendimentoDoLembrete(lembrete) {
     );
 }
 
+function atendimentoEstaConcluido(atendimento) {
+    const status = String(atendimento?.status || "")
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/\s+/g, "_");
+
+    return status === "CONCLUIDO";
+}
+
 function abrirNotificacoesAtrasadas() {
     const hoje = new Date().toISOString().slice(0, 10);
-    const atrasados = lembretes.filter(lembrete => {
-        const atendimento = obterAtendimentoDoLembrete(lembrete);
-        return lembrete.data && lembrete.data < hoje && atendimento?.status !== "CONCLUIDO";
-    });
+    const atrasados = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje);
     const modal = document.createElement("div");
     modal.className = "modal-overlay active";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.innerHTML = `<div class="modal notifications-modal"><button class="close-btn" type="button">&times;</button><h2>NOTIFICAÇÕES</h2><div class="notification-tabs"><button type="button" data-tab="atrasados">Atrasados</button><button type="button" data-tab="concluidos">Concluídos</button></div><div class="notifications-list"></div></div>`;
+    modal.innerHTML = `<div class="modal notifications-modal"><button class="close-btn" type="button" aria-label="Fechar">&times;</button><h2>NOTIFICAÇÕES</h2><div class="notification-tabs"><button type="button" class="notification-tab" data-tab="atrasados">Atrasados</button><button type="button" class="notification-tab" data-tab="concluidos">Concluídos</button></div><div class="notifications-list"></div></div>`;
     const lista = modal.querySelector(".notifications-list");
     const concluidos = lembretes.filter(lembrete =>
-        obterAtendimentoDoLembrete(lembrete)?.status === "CONCLUIDO"
+        atendimentoEstaConcluido(obterAtendimentoDoLembrete(lembrete))
     );
     const renderizar = (aba) => {
         lista.innerHTML = "";
@@ -3702,7 +3788,7 @@ function abrirNotificacoesAtrasadas() {
                 const atendimento = obterAtendimentoDoLembrete(item);
                 const linha = document.createElement("div");
                 linha.className = "notification-item";
-                linha.innerHTML = `<strong></strong><span></span><div><button type="button" class="go">Ir para mÃªs</button><button type="button" class="remove">Excluir</button></div>`;
+                linha.innerHTML = `<strong></strong><span></span><div><button type="button" class="go">Ir para mês</button><button type="button" class="remove">Excluir</button></div>`;
                 linha.querySelector("strong").textContent = item.atendimento || atendimento?.nome || "Sem atendimento";
                 linha.querySelector("span").textContent = formatarDataLembrete(item.data);
                 linha.querySelector(".go").onclick = () => navegarParaLembrete(item, modal);
