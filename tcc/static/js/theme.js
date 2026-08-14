@@ -1,3 +1,4 @@
+/* Persistência e aplicação do tema visual selecionado pelo usuário. */
 (function () {
   async function carregarTema() {
     try {

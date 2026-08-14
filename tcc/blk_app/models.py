@@ -1,3 +1,5 @@
+"""Modelos SQLAlchemy do domínio: clientes, serviços, atendimentos e lembretes."""
+
 from datetime import datetime
 from .extensions import db
 

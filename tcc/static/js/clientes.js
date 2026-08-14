@@ -5,6 +5,7 @@
 // Esta variável representa os clientes atualmente
 // carregados do banco de dados através do Flask.
 
+/* Controlador do CRUD de clientes, incluindo máscara de telefone. */
 let clientes = [];
 
 

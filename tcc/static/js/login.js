@@ -1,3 +1,4 @@
+/* Interações restritas à tela de autenticação, como visualizar a senha. */
 document.addEventListener("DOMContentLoaded", () => {
     const senha = document.getElementById("senha");
     const botao = document.querySelector(".eye-btn");

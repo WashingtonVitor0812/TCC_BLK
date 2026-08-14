@@ -1,9 +1,10 @@
+"""Fábrica da aplicação Flask e configuração transversal da interface."""
+
 import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, flash, session
-from flask_cors import CORS
 from .extensions import db, migrate
 
 
@@ -12,6 +13,7 @@ load_dotenv(RAIZ_PROJETO / ".env")
 
 
 def create_app():
+    """Cria a aplicação usando variáveis de ambiente e serviços do ORM."""
     database_url = os.getenv("DATABASE_URL")
     secret_key = os.getenv("FLASK_SECRET_KEY")
 
@@ -31,13 +33,15 @@ def create_app():
         SQLALCHEMY_DATABASE_URI=database_url,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
     )
     db.init_app(app)
     migrate.init_app(app, db)
-    CORS(app)
 
     @app.after_request
     def toast_json(response):
+        """Anexa mensagens de retorno ao JSON para o componente global de toast."""
         if not response.is_json:
             return response
         data = response.get_json(silent=True)

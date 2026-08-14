@@ -1,4 +1,4 @@
-/* Geração e compartilhamento de listas em PDF para as telas da BLK. */
+/* Serviço reutilizável de geração e compartilhamento de listas em PDF. */
 (function () {
     function obterJsPdf() {
         if (!window.jspdf || !window.jspdf.jsPDF) {

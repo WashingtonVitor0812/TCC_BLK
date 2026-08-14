@@ -1,3 +1,4 @@
+/* Aplica o tema previamente salvo antes da renderização para evitar clarões. */
 (function () {
   try {
     if (localStorage.getItem("tema") !== "escuro") return;

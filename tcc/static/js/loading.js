@@ -1,3 +1,4 @@
+/* Overlay global acionado durante requisições e mudanças de tela. */
 (function () {
     let requisicoesAtivas = 0;
     let overlay;

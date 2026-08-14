@@ -20,6 +20,11 @@ Copie `.env.example` para `.env`, informe `DATABASE_URL` e `FLASK_SECRET_KEY`.
 O `.env` é carregado automaticamente na inicialização e permanece fora do Git.
 As rotas utilizadas pelos arquivos JavaScript foram mantidas para compatibilidade.
 
+O módulo histórico `tcc/integrado.py` não faz parte da aplicação atual. Caso
+seja executado para fins de consulta, suas configurações legadas devem ser
+fornecidas por `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` e
+`MYSQL_DATABASE` no ambiente; nenhuma credencial deve ser gravada no código.
+
 ## Migrações do banco
 
 O banco atual foi registrado na revisão de linha de base do Alembic. A partir de

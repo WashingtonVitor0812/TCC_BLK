@@ -1,3 +1,4 @@
+/* Controlador do CRUD de serviços e da exportação de sua listagem. */
 let servicos = [];
 
 const createModal = document.getElementById("createModal");

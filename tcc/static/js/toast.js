@@ -1,3 +1,4 @@
+/* Componente global para toasts e confirmação de encerramento de sessão. */
 (function () {
     let ultimaMensagem = "";
     let ultimoToastEm = 0;

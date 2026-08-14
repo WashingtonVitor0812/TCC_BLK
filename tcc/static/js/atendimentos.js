@@ -1,3 +1,4 @@
+/* Controlador da listagem, visualização e manutenção de atendimentos. */
 let atendimentos = [];
 let clientes = [];
 let atendimentoSelecionado = null;

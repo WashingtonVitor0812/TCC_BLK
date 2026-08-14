@@ -1,3 +1,10 @@
+"""Módulo legado preservado apenas para referência histórica do projeto.
+
+A aplicação em uso está em ``blk_app``. Este arquivo não contém credenciais e
+deve receber a configuração de banco exclusivamente por variáveis de ambiente.
+"""
+
+import os
 import flask
 import flask_cors
 import json
@@ -13,12 +20,16 @@ from decimal import Decimal, InvalidOperation
 # ============================================================
 
 def conecta():
+    """Abre a conexão legada somente quando as credenciais forem configuradas."""
+    senha = os.getenv("MYSQL_PASSWORD")
+    if not senha:
+        raise RuntimeError("Configure MYSQL_PASSWORD para executar o módulo legado.")
     return mysql.connector.connect(
-        host="127.0.0.1",
-        port=3306,
-        user="root",
-        password="@C15@w08@Z22@d15",
-        database="sistema_atendimento"
+        host=os.getenv("MYSQL_HOST", "127.0.0.1"),
+        port=int(os.getenv("MYSQL_PORT", "3306")),
+        user=os.getenv("MYSQL_USER", "root"),
+        password=senha,
+        database=os.getenv("MYSQL_DATABASE", "sistema_atendimento")
     )
 
 

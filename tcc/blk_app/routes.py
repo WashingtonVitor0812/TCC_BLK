@@ -1,3 +1,5 @@
+"""Rotas web e API da aplicação, incluindo validação e regras de negócio."""
+
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
@@ -15,6 +17,7 @@ LIMITES = {"cliente_nome": 100, "cliente_telefone": 20, "cliente_endereco": 255,
 
 
 def login_required(view):
+    """Impede o acesso às telas e APIs protegidas sem uma sessão autenticada."""
     @wraps(view)
     def wrapped(*args, **kwargs):
         return view(*args, **kwargs) if session.get("logado") else redirect(url_for("web.login"))
@@ -22,6 +25,9 @@ def login_required(view):
 
 
 def erro(message, status=400):
+    """Padroniza respostas de erro sem expor detalhes internos em falhas 5xx."""
+    if status >= 500:
+        message = "Ocorreu um erro interno. Tente novamente mais tarde."
     return jsonify(success=False, erro=message), status
 
 
@@ -92,6 +98,7 @@ def atendimento_json(atendimento, detalhado=False):
 
 
 def parse_atendimento(dados, existente=None):
+    """Valida o payload de atendimento e retorna objetos prontos para persistência."""
     if not isinstance(dados, dict):
         raise ValueError("Formato inválido.")
     nome = str(dados.get("nome", "")).strip()
@@ -342,6 +349,7 @@ def atendimento_por_id(id_atendimento):
 
 
 def dados_lembrete(dados):
+    """Valida o atendimento, a data permitida e a descrição de um lembrete."""
     try: atendimento = db.session.get(Atendimento, int(dados.get("id_atendimento"))); data_lembrete = date.fromisoformat(dados.get("data"))
     except (TypeError, ValueError): raise ValueError("Atendimento ou data inválidos.")
     if not atendimento: raise LookupError("Atendimento não encontrado.")

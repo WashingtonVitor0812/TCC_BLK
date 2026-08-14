@@ -1,3 +1,4 @@
+/* Aparência do sistema global de mensagens temporárias e confirmação de logout. */
 #toast-container {
     position: fixed;
     top: 20px;
