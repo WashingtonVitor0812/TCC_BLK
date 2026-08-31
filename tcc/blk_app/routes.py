@@ -359,6 +359,7 @@ def dados_lembrete(dados):
     validar_tamanho(descricao, LIMITES["texto"], "Descricao")
     return atendimento, data_lembrete, descricao
 
+
 @web.post("/pegar_dados")
 @login_required
 def criar_lembrete():
@@ -370,6 +371,7 @@ def criar_lembrete():
     except (ValueError, LookupError) as exc: return erro(str(exc), 400)
     except Exception as exc: db.session.rollback(); return erro(str(exc), 500)
 
+
 @web.put("/editar_lembrete")
 @login_required
 def editar_lembrete():
@@ -380,6 +382,7 @@ def editar_lembrete():
         db.session.commit(); return jsonify(success=True, mensagem="Lembrete atualizado com sucesso!")
     except (ValueError, LookupError) as exc: return erro(str(exc), 400)
     except Exception as exc: db.session.rollback(); return erro(str(exc), 500)
+
 
 @web.delete("/excluir_lembrete")
 @login_required
