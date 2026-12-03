@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLK - Relatórios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/relatorios.css', v='20261121-panel') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/toast.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/toast.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/theme-init.js') }}"></script>
+    {% include 'partials/_runtime.html' %}
+</head>
+<body>
+{% include 'partials/_toast.html' %}
+    <header class="topbar">
+        <div class="logo">BLK</div>
+        <nav aria-label="Navegação principal">
+            <a href="{{ url_for('web.agenda') }}">Agenda</a>
+            <a href="{{ url_for('web.atendimentos') }}">Atendimentos</a>
+            <a href="{{ url_for('web.clientes') }}">Clientes</a>
+            <a href="{{ url_for('web.servicos') }}">Serviços</a>
+            <a href="{{ url_for('web.historico') }}">Histórico</a>
+            <a href="{{ url_for('web.relatorios') }}" class="active" aria-current="page">Relatórios</a>
+            {% include 'partials/_settings.html' %}
+        </nav>
+    </header>
+    <section class="page-header">
+        <h1>Relatórios</h1>
+        <p class="report-intro">Acompanhe os atendimentos e o faturamento da BLK.</p>
+    </section>
+    <main class="page-content report-content">
+        <div class="report-panel">
+        <form id="reportFilters" class="report-filters">
+            <div><label for="reportStart">Data inicial</label><input id="reportStart" name="inicio" type="date" required></div>
+            <div><label for="reportEnd">Data final</label><input id="reportEnd" name="fim" type="date" required></div>
+            <label class="compare-toggle"><input id="reportCompare" type="checkbox" checked> Comparar com outro período</label>
+            <fieldset id="comparisonFilters" class="comparison-filters">
+                <legend>Período de comparação</legend>
+                <div><label for="compareStart">Início da comparação</label><input id="compareStart" type="date" required></div>
+                <div><label for="compareEnd">Fim da comparação</label><input id="compareEnd" type="date" required></div>
+                <button type="button" id="previousPeriod" class="secondary-button">Usar período anterior</button>
+            </fieldset>
+            <button type="submit" id="reportSubmit" class="submit-btn">Gerar relatório</button>
+        </form>
+        <p class="report-rule">Somente atendimentos concluídos, pela data de conclusão. As duas datas do período estão incluídas.</p>
+        <p id="reportStatus" role="status" aria-live="polite">Preparando relatório…</p>
+        <section id="reportResults" aria-label="Resultado do relatório" aria-busy="true" hidden>
+            <h2 id="reportPeriod" class="period-title"></h2>
+            <div class="report-cards">
+                <article class="report-card"><h3>Atendimentos concluídos</h3><p id="reportAppointments">—</p><small>No período selecionado</small></article>
+                <article class="report-card"><h3>Clientes atendidos</h3><p id="reportCustomers">—</p><small>Cada cliente é contado uma vez</small></article>
+                <article class="report-card gross-card"><h3>Total faturado bruto</h3><p id="reportGross">—</p><small>Valor dos serviços antes dos descontos</small></article>
+            </div>
+            <p id="comparisonSummary" class="comparison-summary" hidden></p>
+            <section class="report-chart" aria-labelledby="chartTitle">
+                <div class="chart-heading"><h2 id="chartTitle">Faturamento por tag</h2><span>Valores brutos em reais</span></div>
+                <div class="chart-options" role="group" aria-label="Tipo de gráfico">
+                    <button type="button" data-chart="bars" aria-pressed="true">Barras</button>
+                    <button type="button" data-chart="pie" aria-pressed="false">Setores</button>
+                    <button type="button" data-chart="line" aria-pressed="false">Linhas</button>
+                </div>
+                <p class="report-rule">Serviços com várias tags têm seu valor dividido entre elas. Serviços sem tag aparecem em “Sem tags”. A classificação usa as tags atuais dos serviços.</p>
+                <p id="chartExplanation" class="report-rule"></p>
+                <div id="periodLegend" class="period-legend"></div>
+                <p id="reportEmpty" hidden>Nenhum faturamento registrado para este período.</p>
+                <div id="barsPanel"><ul id="reportTagChart" class="tag-chart" aria-label="Faturamento por tag e período"></ul></div>
+                <div id="piePanel" class="pie-panel" hidden></div>
+                <div id="linePanel" hidden>
+                    <div id="reportLineChart" class="line-chart"></div>
+                    <details class="report-details"><summary>Ver valores acumulados</summary><div class="report-table-scroll"><table id="lineDataTable"></table></div></details>
+                </div>
+                <details class="report-details" open><summary>Valores por tag</summary><div class="report-table-scroll"><table id="tagDataTable"></table></div></details>
+            </section>
+        </section>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/pages/relatorios-dados.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/relatorios.js', v='recorrencia-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
+</body>
+</html>

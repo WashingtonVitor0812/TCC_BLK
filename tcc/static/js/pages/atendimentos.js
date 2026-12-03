@@ -2,6 +2,11 @@
 let atendimentos = [];
 let clientes = [];
 let atendimentoSelecionado = null;
+const historico = document.body.dataset.historico === "true";
+const listApi = historico ? "/api/historico" : "/api/atendimentos";
+let recriacaoSelecionada = null;
+let recriacaoEmCurso = false;
+const recreateModal = document.getElementById("recreateModal");
 
 const tbody = document.getElementById("atendimentosTableBody");
 const searchInput = document.getElementById("searchInput");
@@ -28,8 +33,7 @@ function formatarMoeda(valor) {
 }
 
 function formatarData(data) {
-    if (!data) return "Data nao definida";
-    if (!data) return "—";
+    if (!data) return "Data não definida";
     const [ano, mes, dia] = data.split("-");
     return ano && mes && dia ? `${dia}/${mes}/${ano}` : data;
 }
@@ -72,27 +76,47 @@ function criarSelectStatus(status, aoAlterar) {
 
 function renderAtendimentos(lista = atendimentos) {
     tbody.innerHTML = "";
+    document.getElementById("listStatus").textContent = `${lista.length} atendimento(s) ${historico ? "no histórico" : "exibido(s)"}.`;
 
     if (lista.length === 0) {
         const linha = tbody.insertRow();
         const celula = linha.insertCell();
         celula.colSpan = 8;
-        celula.textContent = "Nenhum atendimento encontrado.";
+        celula.textContent = historico ? "Nenhum atendimento no histórico para este filtro." : "Nenhum atendimento encontrado.";
         return;
     }
 
     lista.forEach((atendimento) => {
         const linha = tbody.insertRow();
         linha.dataset.atendimentoId = atendimento.id;
-        linha.insertCell().textContent = atendimento.nome || `Atendimento #${atendimento.id}`;
+        const nome = linha.insertCell();
+        nome.textContent = atendimento.nome || `Atendimento #${atendimento.id}`;
+        if (atendimento.recorrencia) {
+            const badge = document.createElement("small");
+            badge.className = "recurrence-badge";
+            badge.textContent = `Recorrente · ${atendimento.recorrencia_rotulo}`;
+            nome.appendChild(badge);
+            if (historico && atendimento.proxima_recorrencia && !atendimento.recriado_id) {
+                const vencimento = document.createElement("small");
+                const vencida = atendimento.proxima_recorrencia <= window.BLKClock.today();
+                vencimento.className = `recurrence-due${vencida ? " is-due" : ""}`;
+                vencimento.textContent = `${vencida ? "Recorrência vencida" : "Próxima recorrência"}: ${formatarData(atendimento.proxima_recorrencia)}`;
+                nome.appendChild(vencimento);
+            }
+        }
         linha.insertCell().textContent = atendimento.servicos || "Sem serviço informado";
         linha.insertCell().textContent = formatarMoeda(atendimento.desconto);
         linha.insertCell().textContent = formatarMoeda(atendimento.valor_total);
-        linha.insertCell().textContent = formatarData(atendimento.data_lembrete);
+        linha.insertCell().textContent = formatarData(historico ? atendimento.data_encerramento : atendimento.data_lembrete);
         linha.insertCell().textContent = atendimento.cliente || "Cliente não encontrado";
 
         const status = linha.insertCell();
-        status.appendChild(criarSelectStatus(atendimento.status, async (evento) => {
+        if (historico) {
+            const badge = document.createElement("span");
+            badge.className = `history-status ${obterClasseStatus(atendimento.status)}`;
+            badge.textContent = textoStatus(atendimento.status);
+            status.appendChild(badge);
+        } else status.appendChild(criarSelectStatus(atendimento.status, async (evento) => {
             await atualizarStatusAtendimento(atendimento.id, evento.target.value);
         }));
 
@@ -105,8 +129,16 @@ function renderAtendimentos(lista = atendimentos) {
             botaoConcluir.title = "Atendimento já concluído";
             botaoConcluir.setAttribute("aria-label", "Atendimento já concluído");
         }
+        if (historico) {
+            if (atendimento.recriado_id) {
+                const link = document.createElement("a");
+                link.className = "recreated-link";
+                link.textContent = "Ver recriação";
+                link.href = `${atendimento.recriado_no_historico ? "/historico" : "/atendimentos"}?highlight=${encodeURIComponent(atendimento.recriado_id)}`;
+                grupo.appendChild(link);
+            } else grupo.appendChild(criarBotao("fa-rotate-right", "Recriar atendimento", () => confirmarRecriacao(atendimento)));
+        } else grupo.appendChild(criarBotao("fa-pen", "Editar", () => abrirEdicao(atendimento.id)));
         grupo.append(
-            criarBotao("fa-pen", "Editar", () => abrirEdicao(atendimento.id)),
             criarBotao("fa-eye", "Visualizar", () => visualizarAtendimento(atendimento.id)),
             criarBotao("fa-trash", "Excluir", () => confirmarExclusao(atendimento.id))
         );
@@ -133,11 +165,12 @@ function obterAtendimentosFiltrados() {
         if (filtro === "cliente") return cliente.includes(termo);
         if (filtro === "servicos") return servicos.includes(termo);
         if (filtro === "status") return !termo || atendimento.status === termo;
+        if (filtro === "recorrentes" && !atendimento.recorrencia) return false;
         return nome.includes(termo) || servicos.includes(termo) ||
             cliente.includes(termo) || status.includes(termo);
     }).sort((primeiro, segundo) => {
         const [campo, direcao] = (sortOrder.value || "criado-desc").split("-");
-        const chave = campo === "nome" ? "nome" : campo === "editado" ? "editadoEm" : "criadoEm";
+        const chave = campo === "nome" ? "nome" : campo === "encerrado" ? "data_encerramento" : campo === "editado" ? "editadoEm" : "criadoEm";
         const resultado = String(primeiro[chave] || "").localeCompare(String(segundo[chave] || ""), "pt-BR");
         return direcao === "asc" ? resultado : -resultado;
     });
@@ -163,7 +196,7 @@ function destacarAtendimentoDaUrl() {
 
 async function carregarAtendimentos() {
     try {
-        const resposta = await fetch("/api/atendimentos");
+        const resposta = await fetch(listApi);
         if (!resposta.ok) throw new Error("Não foi possível carregar os atendimentos.");
 
         const dados = await resposta.json();
@@ -174,6 +207,7 @@ async function carregarAtendimentos() {
     } catch (erro) {
         console.error("Erro ao carregar atendimentos:", erro);
         alert(erro.message);
+        document.getElementById("listStatus").textContent = "Não foi possível atualizar a lista. Recarregue a página para tentar novamente.";
     }
 }
 
@@ -257,12 +291,32 @@ async function visualizarAtendimento(id) {
         const atendimento = await obterAtendimento(id);
         document.getElementById("viewNome").textContent = atendimento.nome || `Atendimento #${atendimento.id}`;
         document.getElementById("viewCliente").textContent = atendimento.cliente;
+        document.getElementById("viewEndereco").textContent = atendimento.endereco || "Endereço não informado.";
+        const localizacao = document.getElementById("viewLinkEndereco");
+        localizacao.hidden = true;
+        localizacao.removeAttribute("href");
+        if (atendimento.link_endereco) {
+            try {
+                const url = new URL(atendimento.link_endereco);
+                if (["http:", "https:"].includes(url.protocol)) {
+                    localizacao.href = url.href;
+                    localizacao.hidden = false;
+                }
+            } catch (_) { /* Links antigos inválidos não se tornam clicáveis. */ }
+        }
         document.getElementById("viewData").textContent = formatarData(atendimento.data_lembrete);
         document.getElementById("viewStatus").textContent = textoStatus(atendimento.status);
+        document.getElementById("viewRecorrencia").textContent = atendimento.recorrencia
+            ? `A cada ${atendimento.recorrencia_rotulo}${atendimento.proxima_recorrencia ? ` · Vencimento: ${formatarData(atendimento.proxima_recorrencia)}` : " · Prazo contado após a conclusão"}`
+            : "Sem recorrência";
         document.getElementById("viewDescricao").textContent = atendimento.data_conclusao
             ? `Conclusão: ${formatarData(atendimento.data_conclusao)}`
             : "Sem data de conclusão.";
         document.getElementById("viewTotal").textContent = formatarMoeda(atendimento.valor_total);
+        if (historico) {
+            document.getElementById("viewEncerramento").textContent = formatarData(atendimento.data_encerramento);
+            document.getElementById("viewArquivado").textContent = formatarData(atendimento.arquivado_em);
+        }
 
         const tabelaServicos = document.getElementById("viewServices");
         tabelaServicos.innerHTML = "";
@@ -337,7 +391,7 @@ async function excluirAtendimento() {
     if (!atendimentoSelecionado) return;
 
     try {
-        const resposta = await fetch(`/api/atendimentos/${atendimentoSelecionado}`, {
+        const resposta = await fetch(`${listApi}/${atendimentoSelecionado}`, {
             method: "DELETE"
         });
         const retorno = await resposta.json();
@@ -352,6 +406,43 @@ async function excluirAtendimento() {
         console.error("Erro ao excluir atendimento:", erro);
         alert(erro.message);
     }
+}
+
+function confirmarRecriacao(atendimento) {
+    recriacaoSelecionada = atendimento.id;
+    document.getElementById("recreateName").textContent = atendimento.nome || `Atendimento #${atendimento.id}`;
+    recreateModal.classList.add("active");
+    document.getElementById("cancelRecreate").focus();
+}
+
+function fecharRecriacao() {
+    if (recriacaoEmCurso) return;
+    recreateModal?.classList.remove("active");
+    recriacaoSelecionada = null;
+}
+
+if (historico) {
+    document.getElementById("closeRecreate").addEventListener("click", fecharRecriacao);
+    document.getElementById("cancelRecreate").addEventListener("click", fecharRecriacao);
+    document.getElementById("confirmRecreate").addEventListener("click", async () => {
+        if (!recriacaoSelecionada || recriacaoEmCurso) return;
+        recriacaoEmCurso = true;
+        const button = document.getElementById("confirmRecreate");
+        button.disabled = true;
+        try {
+            const response = await fetch(`/api/historico/${recriacaoSelecionada}/recriar`, {method: "POST"});
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.erro || "Não foi possível recriar o atendimento.");
+            window.location.href = `/atendimentos?highlight=${encodeURIComponent(data.id)}`;
+        } catch (error) {
+            alert(error.message);
+            recriacaoEmCurso = false;
+            button.disabled = false;
+        }
+    });
+    recreateModal.addEventListener("click", event => {
+        if (event.target === recreateModal) fecharRecriacao();
+    });
 }
 
 function closeViewModal() { viewModal.classList.remove("active"); }
@@ -380,22 +471,23 @@ document.addEventListener("keydown", (evento) => {
         closeViewModal();
         closeEditModal();
         closeDeleteModal();
+        fecharRecriacao();
     }
 });
 
 function opcoesPdfAtendimentos() {
     const listaFiltrada = obterAtendimentosFiltrados();
     return {
-        titulo: "Lista de atendimentos",
+        titulo: historico ? "Histórico de atendimentos" : "Lista de atendimentos",
         subtitulo: `Total de atendimentos exibidos: ${listaFiltrada.length}`,
-        nomeArquivo: "lista_atendimentos.pdf",
+        nomeArquivo: historico ? "historico_atendimentos.pdf" : "lista_atendimentos.pdf",
         colunas: [
             { titulo: "Atendimento", chave: "nome", largura: 48 },
             { titulo: "Cliente", chave: "cliente", largura: 42 },
             { titulo: "Serviços", chave: "servicos", largura: 65 },
             { titulo: "Desconto", chave: "desconto", largura: 27 },
             { titulo: "Total", chave: "valorTotal", largura: 27 },
-            { titulo: "Data", chave: "data", largura: 30 },
+            { titulo: historico ? "Encerramento" : "Data", chave: "data", largura: 30 },
             { titulo: "Status", chave: "status", largura: 30 }
         ],
         linhas: listaFiltrada.map(atendimento => ({
@@ -404,7 +496,7 @@ function opcoesPdfAtendimentos() {
             servicos: atendimento.servicos,
             desconto: formatarMoeda(atendimento.desconto),
             valorTotal: formatarMoeda(atendimento.valor_total),
-            data: formatarData(atendimento.data_atendimento),
+            data: formatarData(historico ? atendimento.data_encerramento : atendimento.data_atendimento),
             status: textoStatus(atendimento.status)
         }))
     };
@@ -430,3 +522,6 @@ Promise.all([carregarClientes(), carregarAtendimentos()]).catch((erro) => {
     console.error("Erro na inicialização:", erro);
     alert(erro.message);
 });
+window.addEventListener("blk:recurrence-created", carregarAtendimentos);
+window.addEventListener("blk:history-updated", carregarAtendimentos);
+window.addEventListener("focus", carregarAtendimentos);

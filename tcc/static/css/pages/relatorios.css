@@ -1,0 +1,175 @@
+/* Relatórios: padrões visuais das telas de Serviços e Atendimentos. */
+@font-face {
+    font-family: Luciole;
+    src: url(../fonts/Luciole/Luciole-Regular.ttf) format('truetype');
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Luciole, sans-serif; }
+html, body { width: 100%; min-height: 100%; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body { background: #ececec; color: #0d3d8c; }
+button, input { font: inherit; }
+[hidden] { display: none !important; }
+
+/* Cabeçalhos iguais aos das demais telas de gestão. */
+.topbar { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 25px; background: #003f97; }
+.logo { color: #fff; font-size: 42px; font-weight: bold; line-height: 1; }
+.topbar nav { display: flex; align-items: center; gap: 50px; }
+.topbar nav a { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; transition: color .15s ease; }
+.topbar nav a.active, .topbar nav a:hover { color: #ff6d1a; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 85px; padding: 0 20px; background: #0b4dad; color: #fff; }
+.page-header h1 { color: #fff; font-size: 52px; font-weight: 300; line-height: 1; }
+.report-content { width: 100%; min-height: calc(100vh - 145px); padding: 24px; }
+.report-panel { min-width: 0; padding: 24px; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.page-header .report-intro { color: #fff; font-size: 15px; line-height: 1.5; margin: 0; text-align: right; }
+
+/* Filtros e botões seguem as medidas e estados dos controles existentes. */
+.report-filters { display: grid; grid-template-columns: minmax(150px, 190px) minmax(150px, 190px) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.report-filters .submit-btn { grid-column: 4; grid-row: 1; }
+.report-filters label { display: block; margin-bottom: 6px; color: #333; font-size: 15px; font-weight: 600; }
+.report-filters input[type="date"] { height: 44px; padding: 0 12px; border: 1px solid #cfd5dd; border-radius: 8px; background: #fff; color: #0d3d8c; font-size: 16px; outline: 0; transition: border-color .15s ease, box-shadow .15s ease; }
+.report-filters input[type="date"]:focus { border-color: #0b4dad; box-shadow: 0 0 0 2px rgba(11, 77, 173, .12); }
+.report-filters button { height: 44px; padding: 0 20px; border: 0; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .15s ease, transform .1s ease; }
+.report-filters #reportSubmit { background: #ff6d1a; color: #fff; }
+.report-filters #reportSubmit:hover { background: #e85e0d; }
+.report-filters .submit-btn:active { transform: scale(.98); }
+.report-filters .secondary-button { background: #e3e5e8; color: #404040; }
+.report-filters .secondary-button:hover { background: #d3d6da; }
+.report-filters button:disabled { opacity: .6; cursor: wait; }
+.report-filters .compare-toggle { display: flex; align-items: center; gap: 8px; align-self: center; margin: 0; font-weight: 400; }
+.compare-toggle input { width: 18px; height: 18px; accent-color: #0b4dad; }
+.comparison-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; grid-column: 1 / -1; grid-row: 2; min-width: 0; padding: 10px 12px 12px; border: 1px solid #cfd5dd; border-radius: 8px; }
+.comparison-filters legend { padding: 0 6px; font-size: 14px; font-weight: 600; }
+.report-rule { margin: 10px 0; color: #555; font-size: 13px; line-height: 1.6; }
+#reportStatus { min-height: 20px; margin: 10px 0; color: #555; font-size: 14px; }
+.period-title { margin: 18px 0 12px; color: #003f97; font-size: 18px; font-weight: 600; }
+
+/* Painéis brancos, cantos e sombras no padrão das tabelas e da agenda. */
+.report-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.report-card, .report-chart { border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+.report-card { min-width: 0; padding: 20px; border: 1px solid #d9d9d9; }
+.report-card h3 { margin: 0; color: #003f97; font-size: 16px; font-weight: 600; }
+.report-card p { margin: 14px 0; color: #003f97; font-size: clamp(24px, 3vw, 36px); font-weight: bold; overflow-wrap: anywhere; }
+.report-card small { color: #555; font-size: 13px; line-height: 1.5; }
+.comparison-summary { margin-top: 10px; padding: 12px 16px; border-left: 4px solid #ff7417; border-radius: 6px; background: #fff2ea; color: #333; font-size: 14px; line-height: 1.7; }
+.report-chart { margin-top: 20px; padding: 20px 0 0; border-top: 1px solid #d9d9d9; border-radius: 0; box-shadow: none; }
+.chart-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.chart-heading h2 { margin: 0; color: #003f97; font-size: 22px; font-weight: 600; }
+.chart-heading > span { color: #555; font-size: 13px; }
+.chart-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.chart-options button { min-height: 42px; padding: 8px 20px; border: 1px solid #cfd5dd; border-radius: 6px; background: #fff; color: #003f97; font-size: 16px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.chart-options button:hover { background: #f1f5fb; border-color: #0b4dad; }
+.chart-options button[aria-pressed="true"] { background: #0b4dad; border-color: #0b4dad; color: #fff; }
+.period-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0; font-size: 13px; }
+.period-legend span { display: flex; align-items: center; gap: 8px; }
+.period-legend span::before { content: ""; display: inline-block; width: 24px; height: 5px; background: #0b4dad; }
+.period-legend .legend-comparison::before { background: #ba5400; }
+#reportEmpty { margin: 14px 0; color: #555; font-size: 15px; }
+
+/* Gráficos preservam as cores distintas dos dois períodos. */
+.tag-chart { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; padding: 0; list-style: none; }
+.tag-chart-name { display: block; margin-bottom: 10px; font-size: 15px; overflow-wrap: anywhere; }
+.tag-chart-heading { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; font-size: 14px; }
+.tag-chart-heading span { overflow-wrap: anywhere; }
+.tag-chart-heading strong { white-space: nowrap; }
+.tag-chart-track { height: 17px; border-radius: 5px; background: #e8edf5; overflow: hidden; }
+.tag-chart-track + .tag-chart-heading { margin-top: 8px; }
+.tag-chart-bar { height: 100%; border-radius: 5px; background: #0b4dad; }
+.tag-chart-bar.comparison-bar { background: #ba5400; }
+.pie-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.pie-figure { min-width: 0; margin: 12px 0; }
+.pie-panel.single-period { grid-template-columns: 1fr; }
+.pie-panel.single-period .pie-figure { width: min(500px, 100%); margin: 12px auto; }
+.pie-figure figcaption { margin-bottom: 20px; text-align: center; font-size: 15px; }
+.pie-chart { display: grid; place-items: center; position: relative; width: min(240px, 100%); aspect-ratio: 1; margin: 0 auto 24px; border-radius: 50%; background: #e8edf5; }
+.pie-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 69%; height: 69%; padding: 12px; border-radius: 50%; background: #fff; text-align: center; }
+.pie-center strong { max-width: 100%; font-size: 18px; overflow-wrap: anywhere; }
+.pie-center span { font-size: 13px; }
+.pie-legend { display: flex; flex-direction: column; gap: 10px; padding: 0; list-style: none; }
+.pie-legend li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.pie-legend li > span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.tag-swatch { width: 12px; height: 12px; flex-shrink: 0; border-radius: 3px; }
+.line-chart { overflow-x: auto; }
+.line-chart svg { display: block; width: 100%; min-width: 600px; }
+.line-grid { stroke: #d9d9d9; stroke-width: 1; }
+.axis-label { fill: #555; font-size: 11px; font-family: Luciole, sans-serif; }
+.revenue-line { fill: none; stroke: #0b4dad; stroke-width: 3; stroke-linejoin: round; }
+.comparison-line { stroke: #ba5400; stroke-dasharray: 8 5; }
+.current-dot { fill: #0b4dad; }
+.comparison-dot { fill: #ba5400; }
+
+/* Tabelas seguem cabeçalhos azuis e linhas com bordas das listagens. */
+.report-details { margin-top: 20px; }
+.report-details summary { padding: 8px 0; color: #003f97; font-size: 15px; font-weight: 600; cursor: pointer; }
+.report-table-scroll { max-height: 420px; overflow: auto; }
+.report-table-scroll table { width: 100%; border-collapse: collapse; }
+.report-table-scroll caption { padding: 10px 0; text-align: left; color: #555; font-size: 14px; }
+.report-table-scroll thead { position: sticky; top: 0; z-index: 1; }
+.report-table-scroll thead th { padding: 12px 10px; border: 1px solid #0b4dad; background: #0b4dad; color: #fff; font-size: 16px; font-weight: 600; text-align: center; white-space: nowrap; }
+.report-table-scroll tbody td, .report-table-scroll tbody th { height: 48px; padding: 10px; border: 1px solid #d9d9d9; background: #fff; color: #333; font-size: 15px; font-weight: 400; text-align: right; white-space: nowrap; vertical-align: middle; }
+.report-table-scroll tbody th { min-width: 130px; color: #0d3d8c; font-weight: 600; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.report-table-scroll tbody tr:hover td, .report-table-scroll tbody tr:hover th { background: #f1f5fb; }
+.report-table-scroll::-webkit-scrollbar, .line-chart::-webkit-scrollbar { width: 7px; height: 7px; }
+.report-table-scroll::-webkit-scrollbar-track, .line-chart::-webkit-scrollbar-track { background: #f1f1f1; }
+.report-table-scroll::-webkit-scrollbar-thumb, .line-chart::-webkit-scrollbar-thumb { border-radius: 10px; background: #c4c4c4; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #0b4dad; outline-offset: 2px; }
+
+/* Os controles principais recebem o tema global; estes são específicos do relatório. */
+body.dark-mode .report-intro, body.dark-mode .report-rule, body.dark-mode #reportStatus, body.dark-mode #reportEmpty, body.dark-mode .report-card small, body.dark-mode .chart-heading > span, body.dark-mode .report-table-scroll caption { color: #e3e3e3; }
+body.dark-mode .period-title, body.dark-mode .report-card p, body.dark-mode .report-details summary { color: #fff; }
+body.dark-mode .report-card, body.dark-mode .report-chart, body.dark-mode .pie-center { background: #353535; color: #f8fafc; }
+body.dark-mode .report-panel { background: #353535; color: #f8fafc; }
+body.dark-mode .report-card, body.dark-mode .report-chart { border-color: #626262; }
+body.dark-mode .page-header .report-intro { color: #fff; }
+body.dark-mode .report-filters #reportSubmit { background: #07336a; color: #fff; }
+body.dark-mode .report-filters #reportSubmit:hover { background: #052b59; }
+body.dark-mode .comparison-filters { border-color: #777; }
+body.dark-mode .comparison-summary { background: #383838; color: #f8fafc; }
+body.dark-mode .report-filters .secondary-button { background: #5a5a5a; color: #fff; }
+body.dark-mode .report-filters .secondary-button:hover { background: #6a6a6a; }
+body.dark-mode .chart-options button { border-color: #777; background: #4d4d4d; color: #fff; }
+body.dark-mode .chart-options button:hover { background: #595959; }
+body.dark-mode .chart-options button[aria-pressed="true"] { background: #07336a; border-color: #6196d8; }
+body.dark-mode .tag-chart-track { background: #555; }
+body.dark-mode .tag-chart-bar, body.dark-mode .period-legend .legend-current::before { background: #76afff; }
+body.dark-mode .tag-chart-bar.comparison-bar, body.dark-mode .period-legend .legend-comparison::before { background: #ffac69; }
+body.dark-mode .line-grid { stroke: #626262; }
+body.dark-mode .axis-label { fill: #e3e3e3; }
+body.dark-mode .revenue-line { stroke: #76afff; }
+body.dark-mode .comparison-line { stroke: #ffac69; }
+body.dark-mode .current-dot { fill: #76afff; }
+body.dark-mode .comparison-dot { fill: #ffac69; }
+body.dark-mode .report-table-scroll tbody th { background: #404040; border-color: #626262; color: #f8fafc; }
+body.dark-mode .report-table-scroll tbody tr:hover th { background: #4d4d4d; }
+body.dark-mode .report-table-scroll::-webkit-scrollbar-track, body.dark-mode .line-chart::-webkit-scrollbar-track { background: #303030; }
+body.dark-mode .report-table-scroll::-webkit-scrollbar-thumb, body.dark-mode .line-chart::-webkit-scrollbar-thumb { background: #666; }
+
+@media (max-width: 900px) {
+    .report-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+    .report-filters .submit-btn { grid-column: 3; }
+    .report-filters .compare-toggle { grid-column: 1 / -1; grid-row: 2; }
+    .comparison-filters { grid-row: 3; }
+}
+@media (max-width: 600px) {
+    .topbar { height: auto; min-height: 60px; padding: 10px 15px; gap: 15px; }
+    .logo { font-size: 34px; }
+    .topbar nav { flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+    .topbar nav a { font-size: 13px; }
+    .page-header { height: auto; min-height: 75px; padding: 12px 15px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+    .page-header h1 { font-size: 38px; }
+    .page-header .report-intro { font-size: 13px; text-align: left; }
+    .report-content { min-height: calc(100vh - 135px); padding: 12px; }
+    .report-panel { padding: 16px; }
+    .report-cards { grid-template-columns: 1fr; }
+    .report-card { padding: 16px; }
+    .report-chart { padding: 16px 0 0; }
+    .report-card p { font-size: 30px; }
+    .report-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .report-filters > div { min-width: 0; }
+    .report-filters .compare-toggle, .report-filters .submit-btn { grid-column: 1 / -1; grid-row: auto; }
+    .comparison-filters > div { flex: 1; min-width: 135px; }
+    .report-filters input[type="date"] { width: 100%; min-width: 0; height: 42px; }
+    .comparison-filters { width: 100%; grid-row: auto; }
+    .chart-options button { flex: 1; padding: 8px 12px; }
+    .pie-panel { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,21 @@
+<fieldset class="service-tags-fieldset">
+    <legend>Tags do serviço</legend>
+    <p class="tags-help">Selecione uma ou mais tags, ou crie uma personalizada.</p>
+    <div id="{{ prefixo }}Tags" class="service-tag-options"></div>
+    <div id="{{ prefixo }}ExcluirTag" class="tag-delete-confirm" role="group" aria-label="Confirmar exclusão de tag" hidden>
+        <p>Excluir a tag <strong id="{{ prefixo }}ExcluirTagNome"></strong>?</p>
+        <p>Ela será excluída permanentemente e removida de todos os serviços que a utilizam. Os serviços serão mantidos.</p>
+        <div class="tag-delete-actions">
+            <button type="button" class="cancel-delete-btn" data-cancel-tag="{{ prefixo }}">Cancelar</button>
+            <button type="button" class="add-tag-btn" data-confirm-tag="{{ prefixo }}">Excluir tag</button>
+        </div>
+    </div>
+    <label for="{{ prefixo }}NovaTag" class="tags-help">Nova tag personalizada</label>
+    <div class="new-tag-row">
+        <input id="{{ prefixo }}NovaTag" type="text" maxlength="80" placeholder="Nome da tag (máx.: 80)">
+        <button type="button" class="add-tag-btn" data-tag-prefix="{{ prefixo }}">Criar tag</button>
+    </div>
+    <p class="tags-help">Tags criadas ficam disponíveis para outros serviços. Os vínculos são salvos com o serviço.</p>
+    <p class="tags-help">Para excluir uma tag personalizada de todos os serviços, use o botão de lixeira ao lado dela. As três tags iniciais são fixas.</p>
+    <p id="{{ prefixo }}TagFeedback" class="tags-help" role="status" aria-live="polite"></p>
+</fieldset>

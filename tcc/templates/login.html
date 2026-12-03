@@ -5,21 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLK Higienização - Login</title>
-    <link rel="stylesheet" href="{{url_for('static', filename='css/styles.css')}}">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/pages/styles.css')}}">
     <script>tailwind = { config: { darkMode: 'class' } };</script>
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
-    <script src="{{ url_for('static', filename='js/toast.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/toast.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/toast.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/loading.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/theme-init.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/loading.js') }}"></script>
 </head>
 <body>
-{% include '_toast.html' %}
+{% include 'partials/_toast.html' %}
 
     <div class="login-container">
 
@@ -57,7 +57,7 @@
 
     </div>
 
-    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/login.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
 </body>
 </html>

@@ -38,20 +38,21 @@
 
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/criar_atendimentos.css') }}"
+        href="{{ url_for('static', filename='css/pages/criar_atendimentos.css', v='endereco-1') }}"
     >
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
-    <script src="{{ url_for('static', filename='js/toast.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/toast.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/toast.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/loading.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/theme-init.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/loading.js') }}"></script>
+    {% include 'partials/_runtime.html' %}
 </head>
 
 
 <body class="attendance-creation-page">
-{% include '_toast.html' %}
+{% include 'partials/_toast.html' %}
 
 
     <!-- ==================================================
@@ -63,7 +64,7 @@
         <a href="{{ url_for('web.atendimentos') }}">
             &lt; Retornar aos Atendimentos
         </a>
-        {% include '_settings.html' %}
+        {% include 'partials/_settings.html' %}
 
     </header>
 
@@ -309,6 +310,36 @@
             <!-- ==================================================
                  TABELA DE SERVIÇOS
             ================================================== -->
+
+            <section class="attendance-address" aria-labelledby="enderecoTitle">
+                <div class="attendance-address-heading">
+                    <h2 id="enderecoTitle">Local do atendimento</h2>
+                    <button type="button" id="btnEnderecoCliente">Usar endereço do cliente</button>
+                </div>
+                <div class="attendance-address-fields">
+                    <div>
+                        <label for="enderecoAtendimento">Endereço do atendimento</label>
+                        <input id="enderecoAtendimento" name="endereco" type="text" class="attendance-field" maxlength="255" placeholder="Rua, número, complemento, bairro e cidade" autocomplete="street-address">
+                    </div>
+                    <div>
+                        <label for="linkEnderecoAtendimento">Link de localização (opcional)</label>
+                        <input id="linkEnderecoAtendimento" name="link_endereco" type="url" class="attendance-field" maxlength="255" placeholder="https://maps.google.com/...">
+                    </div>
+                </div>
+                <p>Preenchido a partir do cliente selecionado. Você pode ajustar o local sem alterar o cadastro do cliente.</p>
+            </section>
+
+            <section class="attendance-recurrence">
+                <label for="recorrenciaAtendimento">Recorrência do atendimento</label>
+                <select id="recorrenciaAtendimento" name="recorrencia">
+                    <option value="">Sem recorrência</option>
+                    <option value="30_DIAS">A cada 30 dias</option>
+                    <option value="60_DIAS">A cada 60 dias</option>
+                    <option value="90_DIAS">A cada 90 dias</option>
+                    <option value="6_MESES">A cada 6 meses</option>
+                </select>
+                <p>O prazo começa na conclusão. Quando vencer, você poderá recriar o atendimento após confirmar.</p>
+            </section>
 
             <section class="attendance-services-wrapper">
 
@@ -760,8 +791,8 @@
 
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="{{ url_for('static', filename='js/criar_atendimentos.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/criar_atendimentos.js', v='endereco-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
 
 
 </body>

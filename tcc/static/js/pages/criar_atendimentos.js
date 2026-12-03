@@ -56,6 +56,16 @@ const servicosDisponiveis =
 
 
 let clienteSelecionado = null;
+const enderecoAtendimento = document.getElementById("enderecoAtendimento");
+const linkEnderecoAtendimento = document.getElementById("linkEnderecoAtendimento");
+
+function usarEnderecoCliente() {
+    if (!clienteSelecionado) return alert("Selecione um cliente para usar o endereço cadastrado.");
+    enderecoAtendimento.value = clienteSelecionado.endereco || "";
+    linkEnderecoAtendimento.value = clienteSelecionado.linkEndereco || "";
+}
+
+document.getElementById("btnEnderecoCliente").addEventListener("click", usarEnderecoCliente);
 
 
 /*
@@ -571,6 +581,7 @@ function mostrarResultadosClientes(clientes) {
 function selecionarCliente(cliente) {
 
     clienteSelecionado = cliente;
+    usarEnderecoCliente();
 
 
     clienteInput.value =
@@ -1274,6 +1285,8 @@ async function salvarAtendimento(event) {
                 : clienteInput.value.trim(),
 
         descricao: descricao,
+        endereco: enderecoAtendimento.value.trim() || null,
+        link_endereco: linkEnderecoAtendimento.value.trim() || null,
 
         servicos:
             servicosSelecionados.map(servico => ({
@@ -1297,6 +1310,7 @@ async function salvarAtendimento(event) {
             valorDesconto(servicosSelecionados.reduce((soma, servico) => soma + (Number(servico.valor) || 0), 0)),
 
         status: atendimentoEmEdicao ? atendimentoEmEdicao.status : "PENDENTE",
+        recorrencia: document.getElementById("recorrenciaAtendimento").value || null,
 
         data_atendimento: atendimentoEmEdicao
             ? atendimentoEmEdicao.data_atendimento
@@ -1468,6 +1482,7 @@ async function inicializarEdicao() {
         }
 
         atendimentoEmEdicao = resultado.atendimento;
+        document.getElementById("recorrenciaAtendimento").value = atendimentoEmEdicao.recorrencia || "";
         document.title = "Editar Atendimento - BLK Higieniza\u00e7\u00e3o";
         document.body.classList.add("is-editing");
         document.getElementById("editingIndicator").hidden = false;
@@ -1483,6 +1498,9 @@ async function inicializarEdicao() {
 
         const cliente = clientesDisponiveis.find(item => Number(item.id) === Number(atendimentoEmEdicao.id_cliente));
         selecionarCliente(cliente || { id: atendimentoEmEdicao.id_cliente, nome: atendimentoEmEdicao.cliente });
+        // A edição deve mostrar o local salvo, mesmo após uma mudança no cadastro.
+        enderecoAtendimento.value = atendimentoEmEdicao.endereco || "";
+        linkEnderecoAtendimento.value = atendimentoEmEdicao.link_endereco || "";
         servicosSelecionados = atendimentoEmEdicao.servicos.map(servico => ({
             id: servico.id,
             nome: servico.nome,
@@ -2167,7 +2185,7 @@ function criarDocumentoPDF(dados) {
         pdf.setFont("helvetica", "normal");
         pdf.setFontSize(9);
         pdf.setTextColor(95, 95, 95);
-        pdf.text(`Emissão: ${new Date().toLocaleString("pt-BR")}`, largura - margem, 38, { align: "right" });
+        pdf.text(`Emissão: ${window.BLKClock.localNow().toLocaleString("pt-BR")}`, largura - margem, 38, { align: "right" });
         y = 48;
     };
     const desenharRodape = () => {

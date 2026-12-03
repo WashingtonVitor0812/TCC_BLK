@@ -49,7 +49,7 @@
             pdf.line(margem, altura - 11, largura - margem, altura - 11);
             pdf.setFontSize(8);
             pdf.setTextColor(105, 105, 105);
-            pdf.text(`Gerado em ${new Date().toLocaleString("pt-BR")}`, margem, altura - 6);
+            pdf.text(`Gerado em ${window.BLKClock.localNow().toLocaleString("pt-BR")}`, margem, altura - 6);
             pdf.text(`Página ${numeroPagina}`, largura - margem, altura - 6, { align: "right" });
         }
 

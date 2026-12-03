@@ -4,9 +4,8 @@ import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from flask import Flask, flash, session
+from flask import Flask, flash, request, session
 from .extensions import db, migrate
-
 
 RAIZ_PROJETO = Path(__file__).resolve().parents[2]
 load_dotenv(RAIZ_PROJETO / ".env")
@@ -39,6 +38,19 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
 
+    @app.before_request
+    def atualizar_historico():
+        if session.get("logado") and request.blueprint == "web":
+            from .history import arquivar_encerrados
+
+            arquivar_encerrados()
+
+    @app.context_processor
+    def relogio_da_interface():
+        from .clock import estado_relogio
+
+        return {"blk_time": estado_relogio() if session.get("logado") else None}
+
     @app.after_request
     def toast_json(response):
         """Anexa mensagens de retorno ao JSON para o componente global de toast."""
@@ -47,8 +59,16 @@ def create_app():
         data = response.get_json(silent=True)
         if not isinstance(data, dict) or "_toast" in data:
             return response
-        category = "error" if response.status_code >= 400 or data.get("success") is False else "success"
-        message = data.get("erro") or data.get("error") if category == "error" else data.get("mensagem")
+        category = (
+            "error"
+            if response.status_code >= 400 or data.get("success") is False
+            else "success"
+        )
+        message = (
+            data.get("erro") or data.get("error")
+            if category == "error"
+            else data.get("mensagem")
+        )
         if not message:
             return response
         quantidade_anterior = len(session.get("_flashes", []))
@@ -65,5 +85,6 @@ def create_app():
         return response
 
     from .routes import web
+
     app.register_blueprint(web)
     return app

@@ -50,7 +50,7 @@ const CONFIG = {
 =========================================================== */
 
 const dataAtual =
-    new Date();
+    window.BLKClock.localNow();
 
 let mesAtual =
     dataAtual.getMonth();
@@ -250,7 +250,7 @@ document.addEventListener(
 =========================================================== */
 
 function inicializarEventos() {
-    const limiteDataPassada = new Date();
+    const limiteDataPassada = window.BLKClock.localNow();
     limiteDataPassada.setFullYear(limiteDataPassada.getFullYear() - 1);
     const dataMinima = limiteDataPassada.toISOString().slice(0, 10);
     if (reminderDate) reminderDate.min = dataMinima;
@@ -1629,7 +1629,7 @@ async function salvarLembrete(
 
     event.preventDefault();
 
-    if (reminderDate?.value && reminderDate.value < new Date().toISOString().slice(0, 10) && !dataPassadaConfirmada) {
+    if (reminderDate?.value && reminderDate.value < window.BLKClock.today() && !dataPassadaConfirmada) {
         pastDateConfirmModal?.classList.add("active");
         pastDateConfirmModal?.setAttribute("aria-hidden", "false");
         return;
@@ -2818,7 +2818,7 @@ function criarCalendario() {
 
 
                 const hoje =
-                    new Date();
+                    window.BLKClock.localNow();
 
 
                 if (
@@ -3405,7 +3405,7 @@ function verificarNovoLembrete() {
 
 function atualizarContadorLembretesAtrasados() {
     if (!pastRemindersCount) return;
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = window.BLKClock.today();
     const quantidade = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje).length;
     pastRemindersCount.hidden = quantidade === 0;
     pastRemindersCount.textContent = quantidade > 99 ? "99+" : String(quantidade);
@@ -3429,7 +3429,7 @@ function atendimentoEstaConcluido(atendimento) {
 }
 
 function abrirNotificacoesAtrasadas() {
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = window.BLKClock.today();
     const atrasados = lembretes.filter(lembrete => lembrete.data && lembrete.data < hoje);
     const modal = document.createElement("div");
     modal.className = "modal-overlay active";
@@ -3832,3 +3832,5 @@ function normalizarTexto(
 /* ===========================================================
    FIM DO SCRIPT
 =========================================================== */
+
+window.addEventListener("blk:recurrence-created", carregarAtendimentos);

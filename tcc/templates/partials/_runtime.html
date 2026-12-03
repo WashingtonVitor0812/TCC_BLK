@@ -1,0 +1,5 @@
+{% if blk_time %}
+<script>window.BLK_TIME = {{ blk_time | tojson }};</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shared/runtime.css', v='recorrencia-1') }}">
+<script src="{{ url_for('static', filename='js/shared/runtime.js', v='historico-1') }}"></script>
+{% endif %}

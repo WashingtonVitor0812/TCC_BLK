@@ -1,50 +1,60 @@
+{% set historico = historico|default(false) %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <!-- Tela de consulta e gestão dos atendimentos cadastrados. -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BLK - Atendimentos</title>
+    <title>BLK - {{ 'Histórico de atendimentos' if historico else 'Atendimentos' }}</title>
     <script>tailwind = { config: { darkMode: 'class' } };</script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/atendimentos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/atendimentos.css', v='historico-1') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
-    <script src="{{ url_for('static', filename='js/toast.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
-    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/pdf.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/toast.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/toast.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/loading.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/loading.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/pdf.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/theme-init.js') }}"></script>
+    {% include 'partials/_runtime.html' %}
 </head>
-<body>
-{% include '_toast.html' %}
+<body data-historico="{{ 'true' if historico else 'false' }}">
+{% include 'partials/_toast.html' %}
     <div id="app">
         <header class="topbar">
             <div class="logo">BLK</div>
             <nav>
                 <a href="{{ url_for('web.agenda') }}">Agenda</a>
-                <a class="active" href="#">Atendimentos</a>
+                <a class="{{ '' if historico else 'active' }}" href="{{ url_for('web.atendimentos') }}">Atendimentos</a>
+                <a class="{{ 'active' if historico else '' }}" href="{{ url_for('web.historico') }}">Histórico</a>
                 <a href="{{ url_for('web.clientes') }}">Clientes</a>
                 <a href="{{ url_for('web.servicos') }}">Serviços</a>
-                {% include '_settings.html' %}
+                <a href="{{ url_for('web.relatorios') }}">Relatórios</a>
+            {% include 'partials/_settings.html' %}
             </nav>
         </header>
 
         <section class="page-header">
-            <h1>Atendimentos</h1>
+            <h1>{{ 'Histórico' if historico else 'Atendimentos' }}</h1>
             <div class="page-header-actions">
                 <div class="document-actions">
                     <button type="button" id="btnGerarPDF" title="Gerar PDF dos atendimentos" aria-label="Gerar PDF dos atendimentos"><i class="fa-solid fa-file-pdf"></i></button>
                     <button type="button" id="btnCompartilharPDF" title="Compartilhar PDF dos atendimentos" aria-label="Compartilhar PDF dos atendimentos"><i class="fa-solid fa-share"></i></button>
                 </div>
-                <button type="button" class="new-btn" onclick="window.location.href='{{ url_for('web.criar_atendimento') }}'">
+                {% if not historico %}<button type="button" class="new-btn" onclick="window.location.href='{{ url_for('web.criar_atendimento') }}'">
                     Criar atendimento <span>+</span>
-                </button>
+                </button>{% endif %}
             </div>
         </section>
 
         <main class="page-content">
+            {% if historico %}
+            <div class="history-info">
+                <p>Concluídos e cancelados são transferidos para cá na virada de cada mês. Se o sistema estiver fechado, a transferência acontece no próximo acesso.</p>
+                <p>Recriar mantém o original no histórico e gera um atendimento pendente, com os mesmos dados e valores. Os recorrentes concluídos continuam gerando avisos no vencimento.</p>
+            </div>
+            {% endif %}
             <div class="toolbar">
                 <div class="search-box">
                     <input type="text" id="searchInput" placeholder="Pesquisar atendimentos" autocomplete="off">
@@ -52,8 +62,8 @@
                 </div>
                 <select id="statusSearch" aria-label="Selecionar status" hidden>
                     <option value="">Todos os status</option>
-                    <option value="PENDENTE">Pendente</option>
-                    <option value="EM_ANDAMENTO">Agendado</option>
+                    {% if not historico %}<option value="PENDENTE">Pendente</option>
+                    <option value="EM_ANDAMENTO">Agendado</option>{% endif %}
                     <option value="CONCLUIDO">Concluído</option>
                     <option value="CANCELADO">Cancelado</option>
                 </select>
@@ -64,8 +74,11 @@
                     <option value="servicos">Serviços</option>
                     <option value="cliente">Cliente</option>
                     <option value="status">Status</option>
+                    {% if historico %}<option value="recorrentes">Somente recorrentes</option>{% endif %}
                 </select>
                 <select id="sortOrder" aria-label="Ordenar atendimentos">
+                    {% if historico %}<option value="encerrado-desc">Encerramento: mais recente</option>
+                    <option value="encerrado-asc">Encerramento: mais antigo</option>{% endif %}
                     <option value="criado-desc">Criação: mais recente</option>
                     <option value="criado-asc">Criação: mais antiga</option>
                     <option value="editado-desc">Edição: mais recente</option>
@@ -75,6 +88,7 @@
                 </select>
             </div>
 
+            <p id="listStatus" class="list-status" role="status" aria-live="polite"></p>
             <div class="table-wrapper">
                 <table>
                     <thead>
@@ -83,7 +97,7 @@
                             <th>Serviços</th>
                             <th>Desconto</th>
                             <th>Valor total</th>
-                            <th>Data</th>
+                            <th>{{ 'Encerramento' if historico else 'Data' }}</th>
                             <th>Cliente</th>
                             <th>Status</th>
                             <th>Ações</th>
@@ -102,9 +116,13 @@
             <div class="details-grid">
                 <div class="detail"><label>Atendimento</label><span id="viewNome"></span></div>
                 <div class="detail"><label>Cliente</label><span id="viewCliente"></span></div>
+                <div class="detail full"><label>Endereço do atendimento</label><span id="viewEndereco"></span><a id="viewLinkEndereco" target="_blank" rel="noopener noreferrer" hidden>Abrir localização</a></div>
                 <div class="detail"><label>Data</label><span id="viewData"></span></div>
                 <div class="detail"><label>Status</label><span id="viewStatus"></span></div>
+                <div class="detail full"><label>Recorrência</label><span id="viewRecorrencia"></span></div>
                 <div class="detail full"><label>Conclusão</label><span id="viewDescricao"></span></div>
+                {% if historico %}<div class="detail"><label>Encerramento</label><span id="viewEncerramento"></span></div>
+                <div class="detail"><label>Transferido para o histórico em</label><span id="viewArquivado"></span></div>{% endif %}
             </div>
 
             <h3>Serviços</h3>
@@ -145,8 +163,8 @@
     <div id="deleteModal" class="modal-overlay">
         <div class="modal small">
             <button type="button" class="close-btn" onclick="closeDeleteModal()" aria-label="Fechar">&times;</button>
-            <h2>EXCLUIR ATENDIMENTO?</h2>
-            <p style="text-align:center">Os serviços e lembretes vinculados a este atendimento também serão removidos.</p>
+            <h2>{{ 'EXCLUIR DO HISTÓRICO?' if historico else 'EXCLUIR ATENDIMENTO?' }}</h2>
+            <p style="text-align:center">{% if historico %}O atendimento será excluído definitivamente, junto com seus vínculos e lembretes. Seus valores deixarão de aparecer nos relatórios. Clientes, serviços do catálogo e atendimentos recriados serão preservados.{% else %}Os serviços e lembretes vinculados a este atendimento também serão removidos.{% endif %}</p>
             <div class="modal-buttons">
                 <button type="button" class="cancel-btn" onclick="closeDeleteModal()">Cancelar</button>
                 <button type="button" class="submit-btn" id="confirmDelete">Excluir</button>
@@ -154,9 +172,24 @@
         </div>
     </div>
 
+    {% if historico %}
+    <div id="recreateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recreateTitle">
+        <div class="modal small">
+            <button type="button" class="close-btn" id="closeRecreate" aria-label="Fechar recriação">&times;</button>
+            <h2 id="recreateTitle">RECRIAR ATENDIMENTO?</h2>
+            <p id="recreateName" class="recreate-name"></p>
+            <p>O original continuará no histórico. A cópia será criada como pendente, preservando cliente, endereço, serviços, quantidades, valores, desconto e recorrência. Lembretes antigos não serão copiados.</p>
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" id="cancelRecreate">Cancelar</button>
+                <button type="button" class="submit-btn" id="confirmRecreate">Recriar</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="{{ url_for('static', filename='js/pdf.js') }}"></script>
-<script src="{{ url_for('static', filename='js/atendimentos.js') }}"></script>
-<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/shared/pdf.js', v='recorrencia-1') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/atendimentos.js', v='historico-1') }}"></script>
+<script src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
 </body>
 </html>

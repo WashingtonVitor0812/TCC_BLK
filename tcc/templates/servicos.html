@@ -11,20 +11,21 @@
     <script>tailwind = { config: { darkMode: 'class' } };</script>
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <link rel="stylesheet" href="{{url_for('static', filename='css/servicos.css')}}">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/pages/servicos.css')}}">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/toast.css') }}">
-    <script src="{{ url_for('static', filename='js/toast.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
-    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/pdf.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-    <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/toast.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/toast.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/loading.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/loading.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/pdf.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared/theme.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/theme-init.js') }}"></script>
+    {% include 'partials/_runtime.html' %}
 </head>
 <body>
-{% include '_toast.html' %}
+{% include 'partials/_toast.html' %}
 
 <div id="app">
 
@@ -39,7 +40,9 @@
             <a href="{{url_for('web.atendimentos') }}">Atendimentos</a>
             <a href="{{url_for('web.clientes') }}">Clientes</a>
             <a class="active" href="#">Serviços</a>
-            {% include '_settings.html' %}
+            <a href="{{ url_for('web.historico') }}">Histórico</a>
+            <a href="{{ url_for('web.relatorios') }}">Relatórios</a>
+            {% include 'partials/_settings.html' %}
         </nav>
 
     </header>
@@ -91,6 +94,7 @@
                 <option value="nome">Nome</option>
                 <option value="valorBase">Valor base</option>
                 <option value="descricao">Descrição</option>
+                <option value="tags">Tags</option>
             </select>
             <select id="sortOrder" aria-label="Ordenar serviços">
                 <option value="criado-desc">Criação: mais recente</option>
@@ -113,6 +117,7 @@
                     <th>Nome</th>
                     <th>Valor Base</th>
                     <th>Descrição</th>
+                    <th>Tags</th>
                     <th>Ações</th>
                 </tr>
 
@@ -169,6 +174,9 @@
                 id="createDescricao"
                 maxlength="65535"
                 placeholder="Descrição (máx.: 65535)"></textarea>
+
+            {% set prefixo = 'create' %}
+            {% include 'partials/_service_tags.html' %}
 
             <button
                 type="submit"
@@ -227,6 +235,9 @@
                 maxlength="65535"
                 placeholder="Descrição (máx.: 65535)"></textarea>
 
+            {% set prefixo = 'edit' %}
+            {% include 'partials/_service_tags.html' %}
+
             <button
                 type="submit"
                 class="submit-btn">
@@ -265,8 +276,8 @@
         </div>
     </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="{{ url_for('static', filename='js/pdf.js') }}"></script>
-<script src="{{url_for('static', filename='js/servicos.js')}}"></script>
-<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shared/pdf.js', v='recorrencia-1') }}"></script>
+<script src="{{url_for('static', filename='js/pages/servicos.js')}}"></script>
+<script src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+/* Componentes isolados: não substituem controles ou estilos das telas. */
+.blk-runtime-dialog { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: min(680px, 92vw); max-height: 85vh; overflow: auto; border: 0; border-radius: 12px; padding: 30px; background: #fff; color: #0d3d8c; box-shadow: 0 12px 35px #0004; font: 15px/1.5 Luciole, sans-serif; }
+.blk-runtime-dialog::backdrop { background: #0007; }
+.blk-runtime-dialog h2 { font-size: 24px; margin: 0 30px 18px 0; color: #003f97; }
+.blk-runtime-dialog h3 { font-size: 17px; margin: 16px 0 8px; }
+.blk-runtime-dialog p { margin: 10px 0; color: #555; }
+.blk-runtime-dialog button { border: 0; border-radius: 6px; background: #0b4dad; color: #fff; padding: 9px 12px; font: inherit; cursor: pointer; }
+.blk-runtime-dialog button:disabled { opacity: .6; cursor: wait; }
+.blk-runtime-dialog .blk-close { position: absolute; right: 12px; top: 8px; background: transparent; color: #003f97; font-size: 28px; padding: 0 8px; }
+.blk-runtime-dialog a { color: #003f97; text-decoration: underline; }
+.blk-runtime-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.blk-runtime-dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; padding: 14px; border-radius: 6px; background: #f1f5fb; margin: 14px 0; }
+.blk-runtime-dialog dd { margin: 0; }
+.blk-runtime-dialog label { display: block; margin: 12px 0 6px; }
+.blk-date-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.blk-runtime-dialog input { border: 1px solid #cfd5dd; border-radius: 6px; padding: 9px 12px; font: inherit; color: #0d3d8c; background: #fff; }
+.blk-recurrence-card { padding: 14px 0; border-top: 1px solid #d9d9d9; }
+.blk-clock-badge, .blk-recurrence-notice { position: fixed; z-index: 950; bottom: 16px; border: 0; border-radius: 8px; padding: 12px 16px; box-shadow: 0 2px 8px #0003; font: 14px/1.5 Luciole, sans-serif; cursor: pointer; max-width: calc(50vw - 24px); }
+.blk-clock-badge { left: 16px; background: #fff2ea; color: #743407; border: 1px solid #ff7417; }
+.blk-recurrence-notice { right: 16px; background: #0b4dad; color: #fff; }
+.blk-clock-badge[hidden], .blk-recurrence-notice[hidden] { display: none; }
+.attendance-recurrence { padding: 14px 0; }
+.attendance-recurrence label { display: block; color: #003f97; font-size: 16px; margin-bottom: 6px; }
+.attendance-recurrence select { max-width: 320px; width: 100%; height: 44px; border: 1px solid #cfd5dd; border-radius: 6px; padding: 0 12px; background: #fff; color: #003f97; font: inherit; }
+.attendance-recurrence p { color: #555; margin-top: 6px; font-size: 13px; }
+.recurrence-badge { display: block; width: fit-content; margin-top: 5px; padding: 3px 8px; border-radius: 12px; background: #eaf2ff; color: #0d3d8c; font-size: 12px; font-weight: 400; }
+body.dark-mode .blk-runtime-dialog { background: #353535; color: #fff; }
+body.dark-mode .blk-runtime-dialog p, body.dark-mode .attendance-recurrence p { color: #e3e3e3; }
+body.dark-mode .blk-runtime-dialog dl { background: #404040; }
+body.dark-mode .blk-runtime-dialog a, body.dark-mode .blk-runtime-dialog .blk-close { color: #a9cfff; }
+body.dark-mode .blk-clock-badge { background: #403124; color: #fff; }
+body.dark-mode .recurrence-badge { background: #07336a; color: #fff; }
+@media (max-width: 600px) {
+    .blk-runtime-dialog { padding: 24px 18px; }
+    .blk-clock-badge, .blk-recurrence-notice { font-size: 12px; padding: 8px; bottom: 8px; max-width: calc(50vw - 12px); }
+    .blk-clock-badge { left: 8px; }
+    .blk-recurrence-notice { right: 8px; }
+}

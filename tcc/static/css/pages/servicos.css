@@ -1,6 +1,6 @@
 @font-face {
     font-family: Luciole;
-    src: url(fonts/Luciole/Luciole-Regular.ttf) format('truetype');
+    src: url(../fonts/Luciole/Luciole-Regular.ttf) format('truetype');
 }
 
 * {
@@ -364,6 +364,34 @@ tbody td:last-child { width: 110px; white-space: nowrap; }
 
 .submit-btn:hover { background: #e85e0d; }
 .submit-btn:active { transform: scale(.98); }
+
+.service-tags-fieldset { min-width: 0; padding: 12px; border: 1px solid #cfd5dd; border-radius: 8px; }
+.service-tags-fieldset legend { padding: 0 6px; font-weight: 600; }
+.tags-help { display: block; margin: 6px 0; color: #526078; font-size: 13px; line-height: 1.5; }
+.tags-help:empty { display: none; }
+.service-tag-options, .service-tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.service-tag-options { max-height: 180px; overflow-y: auto; margin: 10px 0; padding: 3px; }
+.service-tag-item { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; }
+.remove-tag-btn { flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: #a52a23; cursor: pointer; }
+.remove-tag-btn:hover { background: #fff0ed; }
+.tag-delete-confirm { padding: 12px; margin: 10px 0; border: 1px solid #c98c4c; border-radius: 8px; background: #fff8ee; overflow-wrap: anywhere; }
+.tag-delete-confirm p { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
+.tag-delete-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tag-delete-actions .cancel-delete-btn { padding: 0 12px; }
+body.dark-mode .remove-tag-btn { color: #ffb4ab; }
+body.dark-mode .remove-tag-btn:hover { background: #593332; }
+body.dark-mode .tag-delete-confirm { background: #3d3325; color: #fff; }
+.service-tag-option { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid #cfd5dd; border-radius: 16px; cursor: pointer; overflow-wrap: anywhere; }
+.modal .service-tag-option input { width: 16px; height: 16px; padding: 0; flex-shrink: 0; accent-color: #0b4dad; }
+.service-tag-option:has(input:checked) { background: #eaf2ff; border-color: #0b4dad; }
+.service-tag-badge { padding: 3px 9px; border-radius: 12px; background: #eaf2ff; color: #0d3d8c; font-size: 13px; overflow-wrap: anywhere; }
+.new-tag-row { display: flex; align-items: center; gap: 8px; }
+.new-tag-row input { min-width: 0; flex: 1; }
+.add-tag-btn { flex-shrink: 0; border: 0; border-radius: 6px; padding: 10px; background: #0b4dad; color: #fff; cursor: pointer; }
+.modal button:disabled { opacity: .6; cursor: wait; }
+body.dark-mode .service-tags-fieldset, body.dark-mode .service-tag-option { border-color: #777; }
+body.dark-mode .tags-help { color: #e3e3e3; }
+body.dark-mode .service-tag-option:has(input:checked), body.dark-mode .service-tag-badge { background: #07336a; color: #fff; }
 
 .delete-confirm-modal { width: min(420px, 100%); text-align: center; }
 .delete-confirm-modal p { color: #555; line-height: 1.5; }

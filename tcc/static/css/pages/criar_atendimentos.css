@@ -4,7 +4,7 @@
 
 @font-face {
     font-family: Luciole;
-    src: url(fonts/Luciole/Luciole-Regular.ttf) format("truetype");
+    src: url(../fonts/Luciole/Luciole-Regular.ttf) format("truetype");
 }
 
 * {
@@ -122,6 +122,21 @@ body {
 }
 
 /* Campos */
+.attendance-address { margin-top: 18px; padding: 16px 0; border-top: 1px solid #d9d9d9; border-bottom: 1px solid #d9d9d9; }
+.attendance-address-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.attendance-address h2 { color: #003f97; font-size: 18px; font-weight: 600; }
+.attendance-address-heading button { padding: 9px 12px; border: 0; border-radius: 6px; background: #e3e5e8; color: #404040; font: inherit; font-size: 14px; cursor: pointer; }
+.attendance-address-heading button:hover { background: #d3d6da; }
+.attendance-address-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.attendance-address-fields > div { min-width: 0; }
+.attendance-address-fields label { display: block; margin-bottom: 6px; color: #003f97; font-size: 15px; }
+.attendance-address p { margin-top: 8px; color: #555; font-size: 13px; line-height: 1.5; }
+body.dark-mode .attendance-address { border-color: #626262; }
+body.dark-mode .attendance-address p { color: #e3e3e3; }
+body.dark-mode .attendance-address-heading button { background: #5a5a5a; color: #fff; }
+body.dark-mode .attendance-address-heading button:hover { background: #6a6a6a; }
+@media (max-width: 600px) { .attendance-address-fields { grid-template-columns: 1fr; } }
+
 .attendance-top-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
